@@ -79,20 +79,16 @@
   font-size: 9px;
 }
 
+.followup__round-note-error {
+  color: var(--danger);
+}
+
 @media (max-width: 640px) {
-  .followup {
-    top: auto;
-    bottom: 0;
-    width: 100%;
-    height: min(86dvh, 720px);
-    border-radius: 18px 18px 0 0;
-    animation-name: slide-up;
+  .followup__composer {
+    padding: 10px 14px 22px;
   }
 
-  @keyframes slide-up {
-    from {
-      transform: translateY(26px);
-      opacity: 0.5;
-    }
+  .followup__round-note {
+    left: 14px;
   }
 }

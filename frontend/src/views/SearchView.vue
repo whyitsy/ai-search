@@ -9,7 +9,7 @@ import ResultCard from '@/components/ResultCard.vue'
 import ResultSkeleton from '@/components/ResultSkeleton.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import ErrorState from '@/components/ErrorState.vue'
-import FollowUpDrawer from '@/components/FollowUpDrawer.vue'
+import FollowUpPanel from '@/components/FollowUpPanel.vue'
 
 const {
   route,
@@ -181,6 +181,16 @@ onBeforeUnmount(() => {
           @followup="openFollowup"
         />
 
+        <FollowUpPanel
+          :open="followupOpen"
+          :search-id="store.searchId"
+          :citations="aiCitations"
+          :max-turns="3"
+          @close="followupOpen = false"
+          @cite="onFollowupCite"
+          @new-session="onNewSession"
+        />
+
         <div v-if="store.status === 'success'" class="query-explain">
           <div class="query-explain__line">
             <span class="query-explain__label">已扩展关键词：</span>
@@ -279,16 +289,6 @@ onBeforeUnmount(() => {
       @close="facetOpen = false"
       @toggle="toggleFilter"
       @clear="clearFilters"
-    />
-
-    <FollowUpDrawer
-      :open="followupOpen"
-      :search-id="store.searchId"
-      :citations="aiCitations"
-      :max-turns="3"
-      @close="followupOpen = false"
-      @cite="onFollowupCite"
-      @new-session="onNewSession"
     />
 
   </div>
