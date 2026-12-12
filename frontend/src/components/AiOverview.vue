@@ -131,9 +131,17 @@ const stateLabel = computed(() => {
 
     <div v-if="allowFollowup !== false" class="ai-overview__actions">
       <button type="button" class="ai-followup" @click="emit('followup')">
-        <svg class="ai-followup__spark" viewBox="0 0 20 20" aria-hidden="true">
-          <path d="M10 2.5c.4 3.9 2.6 6.1 6.5 6.5-3.9.4-6.1 2.6-6.5 6.5C9.6 11.6 7.4 9.4 3.5 9 7.4 8.6 9.6 6.4 10 2.5Z" fill="currentColor" />
-        </svg>
+        <span class="ai-followup__avatar" aria-hidden="true">
+          <svg class="ai-followup__bot" viewBox="0 0 24 24">
+            <path d="M12 2.4v2.6" />
+            <circle cx="12" cy="2.2" r="1.15" fill="currentColor" stroke="none" />
+            <rect x="3.4" y="5.6" width="17.2" height="13.2" rx="4.2" />
+            <path d="M3.4 10.6H1.9v3.4h1.5M20.6 10.6h1.5v3.4h-1.5" />
+            <circle cx="9.1" cy="11.6" r="1.25" fill="currentColor" stroke="none" />
+            <circle cx="14.9" cy="11.6" r="1.25" fill="currentColor" stroke="none" />
+            <path d="M9.4 15.3h5.2" />
+          </svg>
+        </span>
         Ask a follow-up
         <svg class="ai-followup__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
       </button>
