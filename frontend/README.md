@@ -1,8 +1,8 @@
 # AI Search frontend
 
-Vue 3 + Vite + TypeScript frontend for the AI search demo. It implements the interface in
-[`../docs/04-接口契约.md`](../docs/04-接口契约.md): result cards, live facets, a streamed AI
-overview with clickable citations, and a three-round inline follow-up panel.
+Vue 3 + Vite + TypeScript frontend for the AI search demo. It implements the search API
+described in [`../docs/05-设计思路.md`](../docs/05-设计思路.md): result cards, live facets,
+a streamed AI overview with clickable citations, and a three-round inline follow-up panel.
 
 ## Screenshots (mock mode, generated locally)
 
