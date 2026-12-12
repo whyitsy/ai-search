@@ -1,0 +1,138 @@
+/**
+ * Wire types mirroring docs/04-接口契约.md.
+ * Keep field names identical to the JSON contract — no renaming in the API layer.
+ */
+
+export type ContentType = 'product' | 'service' | 'knowledge'
+
+export type FacetGroup =
+  | 'contentType'
+  | 'productCategory'
+  | 'detailCategory'
+  | 'characteristic'
+
+export interface FacetBucket {
+  key: string
+  count: number
+}
+
+export type Facets = Record<FacetGroup, FacetBucket[]>
+
+export interface SearchFilters {
+  contentType: string[]
+  productCategory: string[]
+  detailCategory: string[]
+  characteristic: string[]
+}
+
+export interface SearchItem {
+  id: string
+  title: string
+  url: string
+  contentType: ContentType
+  catNo?: string
+  productCategory?: string
+  detailCategory?: string
+  characteristic?: string
+  /** HTML from Elasticsearch highlight; only `<em>` is allowed by the sanitizer. */
+  snippet: string
+  highlights?: string[]
+}
+
+export interface QueryInfo {
+  original: string
+  detectedLanguage: string
+  /** LLM-rewritten search terms. Shown in the UI so retrieval stays explainable. */
+  keywords: string[]
+  mode: string
+}
+
+export interface SearchResponse {
+  searchId: string
+  query: QueryInfo
+  total: number
+  tookMs: number
+  page: number
+  size: number
+  items: SearchItem[]
+  facets: Facets
+}
+
+export interface SearchRequest {
+  q: string
+  page?: number
+  size?: number
+  filters?: Partial<SearchFilters>
+}
+
+export interface SuggestResponse {
+  items: string[]
+}
+
+export interface Citation {
+  n: number
+  id: string
+  title: string
+  url: string
+}
+
+export interface AiMeta {
+  citations: Citation[]
+}
+
+export interface AiUsage {
+  prompt?: number
+  completion?: number
+}
+
+export interface AiDone {
+  usage?: AiUsage
+  fallback?: boolean
+}
+
+export interface FollowUpMessage {
+  role: 'user' | 'assistant'
+  content: string
+}
+
+export interface FollowUpRequest {
+  searchId: string
+  question: string
+  /** At most two completed rounds (4 messages), per contract. */
+  history: FollowUpMessage[]
+}
+
+export interface ApiErrorBody {
+  code: string
+  message: string
+}
+
+export const EMPTY_FILTERS: SearchFilters = {
+  contentType: [],
+  productCategory: [],
+  detailCategory: [],
+  characteristic: [],
+}
+
+export const FILTER_PARAM: Record<FacetGroup, string> = {
+  contentType: 'content_type',
+  productCategory: 'product_category',
+  detailCategory: 'detail_category',
+  characteristic: 'characteristic',
+}
+
+export const FILTER_LABEL: Record<FacetGroup, string> = {
+  contentType: 'Content type',
+  productCategory: 'Product category',
+  detailCategory: 'Detail category',
+  characteristic: 'Characteristic',
+}
+
+export function createEmptyFilters(): SearchFilters {
+  return {
+    contentType: [],
+    productCategory: [],
+    detailCategory: [],
+    characteristic: [],
+  }
+}

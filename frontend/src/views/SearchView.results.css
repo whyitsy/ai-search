@@ -1,0 +1,258 @@
+.results {
+  display: grid;
+  gap: 12px;
+}
+
+.results__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 2px;
+}
+
+.results__heading h1 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 21px;
+  font-weight: 680;
+  letter-spacing: -0.025em;
+  line-height: 1.28;
+}
+
+.results__heading h1 span {
+  color: var(--brand-700);
+}
+
+.results__summary {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.results__actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.share-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.share-btn:hover {
+  border-color: var(--brand-300);
+  color: var(--brand-800);
+}
+
+.share-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.results__list {
+  display: grid;
+  gap: 10px;
+}
+
+.results__loading {
+  margin-top: 2px;
+}
+
+.load-more {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding-top: 12px;
+}
+
+.load-more__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  height: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--brand-800);
+  font-size: 12.5px;
+  font-weight: 650;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.load-more__button:hover:not(:disabled) {
+  border-color: var(--brand-400);
+  background: var(--brand-50);
+}
+
+.load-more__button:disabled {
+  opacity: 0.75;
+}
+
+.load-more__button svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.load-more__spinner {
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--brand-100);
+  border-top-color: var(--brand-500);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.load-more__hint,
+.load-more__done {
+  color: #96a7a0;
+  font-size: 10px;
+}
+
+.load-more__error {
+  color: var(--danger);
+  font-size: 11px;
+}
+
+.load-more__error button {
+  margin-left: 5px;
+  border: 0;
+  background: transparent;
+  color: var(--danger);
+  font-size: 11px;
+  font-weight: 650;
+  text-decoration: underline;
+}
+
+.followup-fab {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 42px;
+  padding: 0 16px 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 650;
+  box-shadow: 0 12px 30px rgba(19, 39, 40, 0.28);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.followup-fab:hover {
+  background: var(--brand-800);
+  transform: translateY(-1px);
+}
+
+.followup-fab__icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--brand-500);
+}
+
+.followup-fab__icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+@media (max-width: 960px) {
+  .search-layout {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 16px;
+  }
+
+  .search-sidebar {
+    display: none;
+  }
+
+  .toolbar-filter {
+    display: inline-flex;
+  }
+
+  .search-toolbar__hint {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .search-toolbar__inner {
+    gap: 8px;
+  }
+
+  .search-toolbar__bar {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+
+  .results__head {
+    align-items: flex-start;
+  }
+
+  .results__heading h1 {
+    font-size: 18px;
+  }
+
+  .share-btn {
+    padding: 0;
+    width: 32px;
+    justify-content: center;
+    font-size: 0;
+  }
+
+  .share-btn svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .followup-fab {
+    right: 14px;
+    bottom: 14px;
+    height: 40px;
+    padding-right: 13px;
+    font-size: 11px;
+  }
+
+  .search-page {
+    padding-bottom: 80px;
+  }
+}

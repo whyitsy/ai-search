@@ -1,0 +1,86 @@
+.skeleton-list {
+  display: grid;
+  gap: 12px;
+}
+
+.skeleton-card {
+  padding: 18px 20px 15px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.skeleton-card__top {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.skeleton-card__meta {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.skeleton-card__footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid #f1f5f3;
+}
+
+.sk {
+  display: block;
+  height: 9px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #edf4f1 25%, #f7fbf9 37%, #edf4f1 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+
+.sk--badge {
+  width: 48px;
+  height: 18px;
+}
+
+.sk--cat {
+  width: 56px;
+}
+
+.sk--host {
+  width: 86px;
+  margin-left: auto;
+}
+
+.sk--title {
+  height: 17px;
+  margin-bottom: 3px;
+}
+
+.sk--meta {
+  width: 66px;
+}
+
+.sk--short {
+  max-width: 48px;
+}
+
+.sk--line {
+  width: 100%;
+  margin-bottom: 6px;
+}
+
+.sk--footer {
+  width: 96px;
+  height: 9px;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0 0;
+  }
+}

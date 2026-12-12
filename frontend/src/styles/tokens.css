@@ -1,0 +1,61 @@
+/*
+ * Tiny Noto Sans SC subset (SIL OFL 1.1, see assets/fonts/OFL.txt).
+ * Covers the Chinese UI strings so they render even when the host has no CJK font.
+ */
+@font-face {
+  font-family: 'Noto Sans SC UI';
+  src: url('../assets/fonts/noto-sans-sc-subset.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Brand palette sampled from the public test site (theme CSS variables). */
+  --brand-50: #eef8f4;
+  --brand-100: #d9f1e8;
+  --brand-200: #b4e3d3;
+  --brand-300: #7fd0b7;
+  --brand-400: #45bb99;
+  --brand-500: #24a77e;
+  --brand-600: #1c8a67;
+  --brand-700: #146b50;
+  --brand-800: #0e523e;
+  --ink: #132728;
+  --ink-soft: #29413f;
+  --text: #444444;
+  --muted: #787878;
+  --line: #e1eae6;
+  --line-strong: #c9d8d2;
+  --canvas: #f7faf8;
+  --surface: #ffffff;
+  --accent: #f36018;
+  --gold: #fecc00;
+  --blue: #005e9f;
+  --danger: #b42318;
+  --danger-soft: #fef3f2;
+
+  --radius-xs: 6px;
+  --radius-sm: 9px;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --shadow-xs: 0 1px 2px rgba(19, 39, 40, 0.06);
+  --shadow-sm: 0 2px 8px rgba(19, 39, 40, 0.06);
+  --shadow: 0 14px 40px rgba(19, 39, 40, 0.1);
+  --shadow-lg: 0 24px 70px rgba(19, 39, 40, 0.16);
+
+  --font-sans: 'Inter', 'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    'Helvetica Neue', Arial, 'Noto Sans SC UI', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --container: 1220px;
+  --header-height: 74px;
+  --chrome-height: calc(var(--header-height) + 32px);
+  --focus-ring: 0 0 0 3px rgba(36, 167, 126, 0.32);
+}
+
+@media (max-width: 760px) {
+  :root {
+    --header-height: 62px;
+    --chrome-height: calc(var(--header-height) + 32px);
+  }
+}

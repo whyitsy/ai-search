@@ -1,0 +1,11 @@
+# 域名版：证书自动申请。DNS 的 A 记录必须先指向本机，80/443 必须放行。
+search.kkynet.site {
+	encode gzip zstd
+	reverse_proxy web:80
+}
+
+# 兜底：用 IP 直接访问时也能用（没有证书，仅方便排障）
+:80 {
+	encode gzip
+	reverse_proxy web:80
+}

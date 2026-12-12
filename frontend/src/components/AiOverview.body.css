@@ -1,0 +1,238 @@
+.ai-overview {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #cfe6dc;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(36, 167, 126, 0.09), transparent 55%),
+    var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.ai-overview::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, var(--brand-500), var(--brand-300) 45%, transparent);
+}
+
+.ai-overview__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 22px 0;
+}
+
+.ai-overview__identity {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.ai-mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 11px;
+  background: var(--brand-600);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(36, 167, 126, 0.22);
+}
+
+.ai-mark svg {
+  width: 22px;
+  height: 22px;
+}
+
+.ai-overview__identity h2 {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.ai-overview__identity p {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.ai-overview__state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--brand-50);
+  color: var(--brand-800);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.ai-overview__state-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.ai-overview__state.is-streaming .ai-overview__state-dot {
+  animation: pulse 1.1s ease-in-out infinite;
+}
+
+.ai-overview__state.is-error {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.ai-overview__body {
+  min-height: 118px;
+  padding: 14px 22px 18px;
+}
+
+.ai-answer {
+  position: relative;
+}
+
+.ai-caret {
+  display: inline-block;
+  width: 7px;
+  height: 15px;
+  margin-left: 3px;
+  border-radius: 1px;
+  background: var(--brand-500);
+  vertical-align: -2px;
+  animation: blink 0.9s steps(2, start) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.ai-answer__empty {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.ai-thinking-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brand-500);
+  animation: pulse 1.1s ease-in-out infinite;
+}
+
+.ai-skeleton__lines {
+  display: grid;
+  gap: 9px;
+}
+
+.ai-skeleton__lines span {
+  height: 10px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #eaf2ef 25%, #f5faf8 37%, #eaf2ef 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+
+.ai-skeleton__lines .ai-skeleton__gap {
+  height: 5px;
+  background: transparent;
+}
+
+.ai-skeleton__status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0 0;
+  }
+}
+
+.ai-skeleton .spinner {
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--brand-100);
+  border-top-color: var(--brand-500);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ai-fallback {
+  display: flex;
+  gap: 12px;
+  padding: 4px 0 2px;
+}
+
+.ai-fallback__icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.ai-fallback__icon svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+
+.ai-fallback h3 {
+  margin-bottom: 4px;
+  font-size: 14.5px;
+}
+
+.ai-fallback p {
+  max-width: 540px;
+  margin-bottom: 10px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.ai-fallback p.ai-fallback__detail {
+  margin-bottom: 10px;
+  color: #a06a64;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  word-break: break-word;
+}

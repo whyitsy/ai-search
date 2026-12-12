@@ -1,0 +1,98 @@
+.followup__composer {
+  position: relative;
+  display: flex;
+  gap: 7px;
+  padding: 12px 18px 24px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.followup__input {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--surface);
+  font-size: 12.5px;
+}
+
+.followup__input:focus {
+  border-color: var(--brand-400);
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.followup__input:disabled {
+  background: #f8faf9;
+  color: var(--muted);
+}
+
+.followup__send {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 9px;
+  background: var(--brand-600);
+  color: #fff;
+}
+
+.followup__send:disabled {
+  background: #dce8e3;
+  color: #93a79f;
+}
+
+.followup__send svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.followup__send .spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.followup__round-note {
+  position: absolute;
+  bottom: 7px;
+  left: 18px;
+  color: #9aa8a3;
+  font-size: 9px;
+}
+
+@media (max-width: 640px) {
+  .followup {
+    top: auto;
+    bottom: 0;
+    width: 100%;
+    height: min(86dvh, 720px);
+    border-radius: 18px 18px 0 0;
+    animation-name: slide-up;
+  }
+
+  @keyframes slide-up {
+    from {
+      transform: translateY(26px);
+      opacity: 0.5;
+    }
+  }
+}

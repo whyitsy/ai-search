@@ -1,0 +1,92 @@
+# ============================================================================
+# AI 搜索助理 —— 单机生产形态编排
+#
+#   caddy  : 80/443, 自动签发证书, 反代到 web
+#   web    : Nginx, 托管 dist + /api 反代到 api
+#   api    : ASP.NET Core, 只监听容器网络内的 8080
+#   logstash: profile=ingest, 只在灌数据时起, 跑完即停
+#
+# 用法（在 deploy/ 目录）：
+#   cp .env.example .env        # 填 ES 与 DeepSeek 凭据
+#   docker compose up -d --build
+#   docker compose ps
+#   curl -i http://127.0.0.1/api/health
+#
+# 为什么 api 不发布端口：ES 在 VPC 内网，api 也只在容器网络里被 web 访问，
+# 宿主机只需要 80/443。
+# ============================================================================
+
+name: ai-search
+
+services:
+  api:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    image: ai-search-api:local
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      ASPNETCORE_URLS: http://0.0.0.0:8080
+      DOTNET_RUNNING_IN_CONTAINER: "true"
+    expose:
+      - "8080"
+    mem_limit: 384m
+    healthcheck:
+      # 不依赖 curl：预构建镜像（离线路径）里没有装 curl，用 bash 的 /dev/tcp 探活。
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080' || exit 1"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
+    logging:
+      driver: json-file
+      options: { max-size: "20m", max-file: "3" }
+
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/web.Dockerfile
+    image: ai-search-web:local
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    expose:
+      - "80"
+    mem_limit: 96m
+    logging:
+      driver: json-file
+      options: { max-size: "20m", max-file: "3" }
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+    mem_limit: 64m
+
+  # 只在灌数据时启用：docker compose --profile ingest run --rm logstash
+  logstash:
+    # Docker Hub 的官方镜像（国内经镜像源可拉；docker.elastic.co 直连经常超时）
+    image: logstash:7.10.1
+    profiles: ["ingest"]
+    env_file: .env
+    volumes:
+      - ../data:/data:ro
+      - ./logstash/pipeline.conf:/usr/share/logstash/pipeline/logstash.conf:ro
+    mem_limit: 768m
+    command: >
+      logstash -f /usr/share/logstash/pipeline/logstash.conf
+      --config.reload.automatic
+
+volumes:
+  caddy_data:
+  caddy_config:
