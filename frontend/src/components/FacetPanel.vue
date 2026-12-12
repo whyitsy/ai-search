@@ -56,7 +56,9 @@ const visibleGroups = computed(() =>
       label: FILTER_LABEL[key],
       buckets: props.facets?.[key] ?? [],
     }))
-    .filter((group) => group.buckets.length > 0),
+    // 只有一个取值的分组等于"没有可选项"，只会占地方；
+    // 但如果用户已经选了它，必须保留，否则无法取消。
+    .filter((group) => group.buckets.length >= 2 || props.filters[group.key].length > 0),
 )
 
 const selectedCount = computed(() =>
