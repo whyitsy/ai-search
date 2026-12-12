@@ -175,6 +175,7 @@ onBeforeUnmount(() => {
           :text="aiText"
           :citations="aiCitations"
           :error-message="aiError"
+          :allow-followup="canFollowup"
           @retry="retryOverview"
           @cite="jumpToCitation"
           @followup="openFollowup"

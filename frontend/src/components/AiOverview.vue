@@ -4,13 +4,21 @@ import type { Citation } from '@/api/types'
 import type { AiOverviewStatus } from '@/composables/useAiOverview'
 import MarkdownContent from './MarkdownContent.vue'
 
-const props = defineProps<{
-  status: AiOverviewStatus
-  text: string
-  citations: Citation[]
-  errorMessage?: string
-  allowFollowup?: boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    status: AiOverviewStatus
+    text: string
+    citations: Citation[]
+    errorMessage?: string
+    allowFollowup?: boolean
+  }>(),
+  {
+    // Boolean prop 缺省会被 Vue 转成 false，这里显式默认 true，
+    // 否则「追问」入口会静默消失（踩过一次）。
+    allowFollowup: true,
+    errorMessage: '',
+  },
+)
 
 const emit = defineEmits<{
   cite: [n: number]
