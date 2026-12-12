@@ -159,6 +159,9 @@
 
 .facet-group__body {
   display: grid;
+  /* minmax(0,1fr): a long option value must ellipsize, not widen the column
+     and push every count outside the panel. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 1px;
   padding-bottom: 9px;
 }
@@ -167,6 +170,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
   padding: 5px 6px;
   border-radius: 6px;
   color: var(--ink-soft);
@@ -236,6 +240,7 @@
 }
 
 .facet-option__count {
+  flex-shrink: 0;
   color: #98a8a1;
   font-size: 10.5px;
   font-variant-numeric: tabular-nums;

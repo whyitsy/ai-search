@@ -123,7 +123,7 @@ const stateLabel = computed(() => {
             @click="emit('cite', citation.n)"
           >
             <span>{{ citation.n }}</span>
-            {{ citation.title }}
+            <span class="ai-source__text">{{ citation.title }}</span>
           </button>
         </div>
       </div>

@@ -7,6 +7,9 @@ function inline(value: string): string {
       '<button type="button" class="cite-ref" data-citation="$1" aria-label="View source $1">[$1]</button>',
     )
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    // Single asterisks must run after bold so `**x**` is already consumed.
+    // Latin binomials arrive as *Panax ginseng* / (*P. quinquefolius*).
+    .replace(/\*([^*\n]+?)\*/g, '<em>$1</em>')
     .replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(
       /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
