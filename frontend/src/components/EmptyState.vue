@@ -1,12 +1,19 @@
 <script setup lang="ts">
-defineProps<{
-  query: string
-  hasFilters: boolean
-}>()
+import { DEFAULT_SEARCH_MODE, type SearchMode } from '@/api/types'
+
+withDefaults(
+  defineProps<{
+    query: string
+    hasFilters: boolean
+    mode?: SearchMode
+  }>(),
+  { mode: DEFAULT_SEARCH_MODE },
+)
 
 const emit = defineEmits<{
   clearFilters: []
   example: [value: string]
+  broadRetry: []
 }>()
 
 const examples = ['Panax ginseng', 'pesticide residue testing', '人参 检测']
@@ -21,7 +28,8 @@ const examples = ['Panax ginseng', 'pesticide residue testing', '人参 检测']
         <path d="M10.5 14h7M14 10.5v7" opacity=".55" />
       </svg>
     </span>
-    <h2>No results for “{{ query }}”</h2>
+    <h2>没有找到相关结果</h2>
+    <p class="empty-state__query">No results for “{{ query }}”.</p>
     <p v-if="hasFilters">
       One or more filters may be excluding every record. Clear the filters to see the full
       result set.
@@ -30,7 +38,21 @@ const examples = ['Panax ginseng', 'pesticide residue testing', '人参 检测']
       Try a shorter keyword, a catalogue number, or one of the starting points below.
     </p>
     <div class="empty-state__actions">
-      <button v-if="hasFilters" type="button" class="btn btn--small" @click="emit('clearFilters')">
+      <button
+        v-if="mode !== 'broad'"
+        type="button"
+        class="btn btn--small"
+        @click="emit('broadRetry')"
+      >
+        用宽松模式再试一次
+      </button>
+      <span v-else class="empty-state__broad">当前已是宽松模式</span>
+      <button
+        v-if="hasFilters"
+        type="button"
+        class="btn btn--ghost btn--small"
+        @click="emit('clearFilters')"
+      >
         Clear filters
       </button>
       <button

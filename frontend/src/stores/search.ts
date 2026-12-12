@@ -1,7 +1,13 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { isAbortError, search as searchApi } from '@/api/client'
-import { createEmptyFilters, type SearchFilters, type SearchResponse } from '@/api/types'
+import {
+  createEmptyFilters,
+  DEFAULT_SEARCH_MODE,
+  type SearchFilters,
+  type SearchMode,
+  type SearchResponse,
+} from '@/api/types'
 
 export type SearchStatus = 'idle' | 'loading' | 'success' | 'error'
 
@@ -23,6 +29,7 @@ function messageFor(error: unknown): string {
 
 export const useSearchStore = defineStore('search', () => {
   const query = ref('')
+  const mode = ref<SearchMode>(DEFAULT_SEARCH_MODE)
   const filters = ref<SearchFilters>(createEmptyFilters())
   const response = ref<SearchResponse | null>(null)
   const items = ref<SearchResponse['items']>([])
@@ -39,6 +46,8 @@ export const useSearchStore = defineStore('search', () => {
   const total = computed(() => response.value?.total ?? 0)
   const tookMs = computed(() => response.value?.tookMs ?? 0)
   const keywords = computed(() => response.value?.query.keywords ?? [])
+  const core = computed(() => response.value?.query.core ?? [])
+  const expansions = computed(() => response.value?.query.expansions ?? [])
   const detectedLanguage = computed(() => response.value?.query.detectedLanguage ?? '')
   const facets = computed(() => response.value?.facets ?? null)
   const hasMore = computed(
@@ -48,10 +57,15 @@ export const useSearchStore = defineStore('search', () => {
     Object.values(filters.value).some((values) => values.length > 0),
   )
 
-  async function run(nextQuery: string, nextFilters: SearchFilters): Promise<void> {
+  async function run(
+    nextQuery: string,
+    nextFilters: SearchFilters,
+    nextMode: SearchMode = DEFAULT_SEARCH_MODE,
+  ): Promise<void> {
     controller?.abort()
     const sequence = ++requestSequence
     query.value = nextQuery.trim()
+    mode.value = nextMode
     filters.value = normalizeFilters(nextFilters)
     response.value = null
     items.value = []
@@ -71,7 +85,13 @@ export const useSearchStore = defineStore('search', () => {
 
     try {
       const result = await searchApi(
-        { q: query.value, page: 1, size: PAGE_SIZE, filters: filters.value },
+        {
+          q: query.value,
+          page: 1,
+          size: PAGE_SIZE,
+          mode: mode.value,
+          filters: filters.value,
+        },
         localController.signal,
       )
       if (sequence !== requestSequence) return
@@ -102,6 +122,7 @@ export const useSearchStore = defineStore('search', () => {
           q: query.value,
           page: nextPage,
           size: PAGE_SIZE,
+          mode: mode.value,
           filters: filters.value,
         },
         localController.signal,
@@ -127,7 +148,7 @@ export const useSearchStore = defineStore('search', () => {
   }
 
   function retry(): Promise<void> {
-    return run(query.value, filters.value)
+    return run(query.value, filters.value, mode.value)
   }
 
   function cancel(): void {
@@ -138,6 +159,7 @@ export const useSearchStore = defineStore('search', () => {
   function reset(): void {
     cancel()
     query.value = ''
+    mode.value = DEFAULT_SEARCH_MODE
     filters.value = createEmptyFilters()
     response.value = null
     items.value = []
@@ -150,6 +172,7 @@ export const useSearchStore = defineStore('search', () => {
 
   return {
     query,
+    mode,
     filters,
     response,
     items,
@@ -162,6 +185,8 @@ export const useSearchStore = defineStore('search', () => {
     total,
     tookMs,
     keywords,
+    core,
+    expansions,
     detectedLanguage,
     facets,
     hasMore,

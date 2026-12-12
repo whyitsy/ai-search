@@ -5,6 +5,28 @@
 
 export type ContentType = 'product' | 'service' | 'knowledge'
 
+export const SEARCH_MODES = ['strict', 'balanced', 'broad'] as const
+
+export type SearchMode = (typeof SEARCH_MODES)[number]
+
+export const DEFAULT_SEARCH_MODE: SearchMode = 'balanced'
+
+export const SEARCH_MODE_LABEL: Record<SearchMode, string> = {
+  strict: '严格',
+  balanced: '标准',
+  broad: '宽松',
+}
+
+export const SEARCH_MODE_HINT: Record<SearchMode, string> = {
+  strict: '只返回同时命中全部核心词的结果',
+  balanced: '命中任一核心词即可，允许拼写容错',
+  broad: '核心词与扩展词任意命中，召回最多',
+}
+
+export function isSearchMode(value: unknown): value is SearchMode {
+  return typeof value === 'string' && (SEARCH_MODES as readonly string[]).includes(value)
+}
+
 export type FacetGroup =
   | 'contentType'
   | 'productCategory'
@@ -42,8 +64,13 @@ export interface SearchItem {
 export interface QueryInfo {
   original: string
   detectedLanguage: string
-  /** LLM-rewritten search terms. Shown in the UI so retrieval stays explainable. */
+  /** Compatibility field: core + expansions concatenated. */
   keywords: string[]
+  /** Terms that must be considered for retrieval. Optional for older responses. */
+  core?: string[]
+  /** Rewritten / synonym terms. Optional for older responses. */
+  expansions?: string[]
+  /** strict | balanced | broad (older responses may contain a mode label). */
   mode: string
 }
 
@@ -62,6 +89,7 @@ export interface SearchRequest {
   q: string
   page?: number
   size?: number
+  mode?: SearchMode
   filters?: Partial<SearchFilters>
 }
 

@@ -1,4 +1,4 @@
-import type { QueryInfo } from '../types'
+import type { QueryInfo, SearchMode } from '../types'
 import { escapeHtml, escapeRegExp } from '@/utils/html'
 
 const STOPWORDS = new Set([
@@ -110,59 +110,100 @@ function latinTokens(query: string): string[] {
     .filter((token) => token.length > 1 && !STOPWORDS.has(token))
 }
 
-function expandEnglish(tokens: string[]): string[] {
-  const keywords: string[] = []
+function expandEnglish(tokens: string[]): {
+  core: string[]
+  expansions: string[]
+  keywords: string[]
+} {
+  const core = uniq(tokens).slice(0, 4)
+  const related: string[] = []
   for (const token of tokens) {
-    keywords.push(token)
-    const related = EN_EXPANSIONS[token]
-    if (related) keywords.push(...related)
-    if (token.endsWith('s') && token.length > 3) keywords.push(token.slice(0, -1))
+    const synonyms = EN_EXPANSIONS[token]
+    if (synonyms) related.push(...synonyms)
+    if (token.endsWith('s') && token.length > 3) related.push(token.slice(0, -1))
   }
-  return uniq(keywords).slice(0, 8)
+  const coreKeys = new Set(core.map((term) => term.toLowerCase()))
+  const expansions = uniq(related)
+    .filter((term) => !coreKeys.has(term.toLowerCase()))
+    .slice(0, 8)
+  return {
+    core,
+    expansions,
+    keywords: uniq([...core, ...expansions]).slice(0, 10),
+  }
 }
 
-function expandChinese(query: string): string[] {
-  const keywords: string[] = []
+function expandChinese(query: string): {
+  core: string[]
+  expansions: string[]
+  keywords: string[]
+} {
+  const core: string[] = []
+  const related: string[] = []
   const meaningful = query.replace(/[，。？！、；：“”‘’（）()!?.,\s]/g, '')
-  // Prefer dictionary words found anywhere in the (unsegmented) Chinese query.
-  const found = Object.keys(ZH_EXPANSIONS)
-    .filter((key) => meaningful.includes(key))
-    .sort((a, b) => b.length - a.length)
+  const matches = Object.keys(ZH_EXPANSIONS)
+    .map((key) => ({ key, position: meaningful.indexOf(key) }))
+    .filter((match) => match.position >= 0)
+    // A longer dictionary phrase such as 检测服务 should suppress 检测/服务.
+    .filter(
+      (match) =>
+        !Object.keys(ZH_EXPANSIONS).some(
+          (other) =>
+            other.length > match.key.length &&
+            meaningful.includes(other) &&
+            other.includes(match.key),
+        ),
+    )
+    .sort((a, b) => a.position - b.position || b.key.length - a.key.length)
 
-  for (const key of found) {
-    keywords.push(...ZH_EXPANSIONS[key])
+  for (const { key } of matches) {
+    const values = ZH_EXPANSIONS[key]
+    if (values.length === 0) continue
+    core.push(values[0])
+    related.push(...values.slice(1))
   }
-  if (found.length === 0) {
+  if (matches.length === 0) {
     const chunks = query
       .split(/[^\u4e00-\u9fff]+/)
       .filter((chunk) => chunk.length > 0)
-    keywords.push(...chunks)
+    core.push(...chunks)
   }
-  return uniq(keywords).slice(0, 8)
+  const expansions = uniq(related)
+    .filter((term) => !core.includes(term))
+    .slice(0, 8)
+  return {
+    core: uniq(core).slice(0, 4),
+    expansions,
+    keywords: uniq([...core, ...expansions]).slice(0, 10),
+  }
 }
 
 export interface QueryExpansion {
   tokens: string[]
   keywords: string[]
+  core: string[]
+  expansions: string[]
   language: 'zh' | 'en'
 }
 
 export function expandQuery(query: string): QueryExpansion {
   const language = detectLanguage(query)
   if (language === 'zh') {
-    return { language, tokens: [], keywords: expandChinese(query) }
+    return { language, tokens: [], ...expandChinese(query) }
   }
   const tokens = latinTokens(query)
-  return { language, tokens, keywords: expandEnglish(tokens) }
+  return { language, tokens, ...expandEnglish(tokens) }
 }
 
-export function toQueryInfo(original: string): QueryInfo {
+export function toQueryInfo(original: string, mode: SearchMode): QueryInfo {
   const expansion = expandQuery(original)
   return {
     original,
     detectedLanguage: expansion.language,
     keywords: expansion.keywords,
-    mode: 'bm25+llm-expansion',
+    core: expansion.core,
+    expansions: expansion.expansions,
+    mode,
   }
 }
 

@@ -64,8 +64,11 @@ public sealed class ElasticSearchService
         stopwatch.Stop();
         var mapped = ElasticResponseMapper.Map(response.Body, stopwatch.ElapsedMilliseconds);
         _logger.LogInformation(
-            "Elasticsearch search index={Index} tookMs={TookMs} total={Total} returned={Returned}",
+            "Elasticsearch search index={Index} mode={Mode} core={Core} expansions={Expansions} tookMs={TookMs} total={Total} returned={Returned}",
             _options.Index,
+            request.Mode,
+            string.Join(',', request.Core),
+            string.Join(',', request.Expansions),
             mapped.TookMs,
             mapped.Total,
             mapped.Items.Count);

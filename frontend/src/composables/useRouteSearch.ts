@@ -4,9 +4,12 @@ import type { LocationQuery } from 'vue-router'
 import { useSearchStore } from '@/stores/search'
 import {
   createEmptyFilters,
+  DEFAULT_SEARCH_MODE,
   FILTER_PARAM,
   type FacetGroup,
   type SearchFilters,
+  type SearchMode,
+  isSearchMode,
 } from '@/api/types'
 import { useAiOverview } from './useAiOverview'
 
@@ -35,14 +38,20 @@ export function readFilters(query: LocationQuery): SearchFilters {
 export function buildSearchQuery(
   q: string,
   filters: SearchFilters,
+  mode: SearchMode = DEFAULT_SEARCH_MODE,
 ): Record<string, string> {
-  const query: Record<string, string> = { q }
+  const query: Record<string, string> = { q, mode }
   for (const group of Object.keys(FILTER_PARAM) as FacetGroup[]) {
     if (filters[group].length > 0) {
       query[FILTER_PARAM[group]] = filters[group].join(',')
     }
   }
   return query
+}
+
+export function readMode(query: LocationQuery): SearchMode {
+  const raw = firstValue(query.mode)
+  return isSearchMode(raw) ? raw : DEFAULT_SEARCH_MODE
 }
 
 function sameFilters(a: SearchFilters, b: SearchFilters): boolean {
@@ -60,6 +69,7 @@ export function useRouteSearch() {
   let highlightTimer: number | undefined
 
   const routeFilters = computed(() => readFilters(route.query))
+  const routeMode = computed(() => readMode(route.query))
   const mockAiFail = computed(() => firstValue(route.query.mockAi) === 'error')
   const isEmbed = computed(() => route.name === 'embed')
 
@@ -73,17 +83,17 @@ export function useRouteSearch() {
         return
       }
       const filters = readFilters(route.query)
-      void store.run(q, filters)
+      void store.run(q, filters, readMode(route.query))
     },
     { immediate: true },
   )
 
   watch(
-    [() => store.searchId, () => store.status],
-    ([searchId, status]) => {
-      if (status === 'success' && searchId) {
+    [() => store.searchId, () => store.status, () => store.total],
+    ([searchId, status, total]) => {
+      if (status === 'success' && searchId && total > 0) {
         ai.start(searchId, { mockFail: mockAiFail.value })
-      } else if (status === 'loading' || status === 'error') {
+      } else if (status !== 'success' || total === 0) {
         ai.reset()
       }
     },
@@ -95,20 +105,39 @@ export function useRouteSearch() {
     const filters = createEmptyFilters()
     if (route.name === 'search' || route.name === 'embed') {
       if (firstValue(route.query.q).trim() === q && !store.hasActiveFilters) {
-        void store.run(q, filters)
+        void store.run(q, filters, routeMode.value)
         return
       }
-      void router.push({ path: route.path, query: buildSearchQuery(q, filters) })
+      void router.push({
+        path: route.path,
+        query: buildSearchQuery(q, filters, routeMode.value),
+      })
       return
     }
-    void router.push({ path: '/search', query: buildSearchQuery(q, filters) })
+    void router.push({
+      path: '/search',
+      query: buildSearchQuery(q, filters, DEFAULT_SEARCH_MODE),
+    })
   }
 
   function setFilters(nextFilters: SearchFilters): void {
     if (sameFilters(routeFilters.value, nextFilters)) return
     const q = firstValue(route.query.q).trim() || store.query
     if (!q) return
-    void router.replace({ path: route.path, query: buildSearchQuery(q, nextFilters) })
+    void router.replace({
+      path: route.path,
+      query: buildSearchQuery(q, nextFilters, routeMode.value),
+    })
+  }
+
+  function setMode(nextMode: SearchMode): void {
+    if (nextMode === routeMode.value) return
+    const q = firstValue(route.query.q).trim() || store.query
+    if (!q) return
+    void router.replace({
+      path: route.path,
+      query: buildSearchQuery(q, routeFilters.value, nextMode),
+    })
   }
 
   function toggleFilter(group: FacetGroup, key: string): void {
@@ -154,7 +183,7 @@ export function useRouteSearch() {
   function startNewSession(): void {
     const q = store.query || firstValue(route.query.q).trim()
     if (!q) return
-    void store.run(q, routeFilters.value)
+    void store.run(q, routeFilters.value, routeMode.value)
   }
 
   onScopeDispose(() => {
@@ -165,12 +194,14 @@ export function useRouteSearch() {
   return {
     route,
     routeFilters,
+    routeMode,
     store,
     ai,
     highlightedId,
     isEmbed,
     submitSearch,
     setFilters,
+    setMode,
     toggleFilter,
     clearFilters,
     loadMore,

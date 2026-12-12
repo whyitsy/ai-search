@@ -4,6 +4,8 @@ public sealed record QueryInfoDto(
     string Original,
     string DetectedLanguage,
     IReadOnlyList<string> Keywords,
+    IReadOnlyList<string> Core,
+    IReadOnlyList<string> Expansions,
     string Mode);
 
 public sealed record SearchItemDto(
@@ -41,6 +43,7 @@ public sealed record SearchRequestInput(
     string Query,
     int Page,
     int Size,
+    string Mode,
     IReadOnlyList<string> ContentTypes,
     IReadOnlyList<string> ProductCategories,
     IReadOnlyList<string> DetailCategories,
@@ -49,7 +52,9 @@ public sealed record SearchRequestInput(
 /// <summary>Everything needed to build the Elasticsearch request after query understanding.</summary>
 public sealed record SearchExecutionRequest(
     string Query,
-    IReadOnlyList<string> Keywords,
+    IReadOnlyList<string> Core,
+    IReadOnlyList<string> Expansions,
+    string Mode,
     int Page,
     int Size,
     IReadOnlyList<string> ContentTypes,

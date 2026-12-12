@@ -6,9 +6,13 @@ namespace AiSearch.Api.Tests;
 
 public sealed class ElasticQueryBuilderTests
 {
-    private static SearchExecutionRequest BuildRequest() => new(
-        "人参 检测",
-        ["ginseng", "testing"],
+    private const string ExpansionQuery = "panax ginseng asian ginseng";
+
+    private static SearchExecutionRequest BuildRequest(string mode = SearchModes.Balanced) => new(
+        Query: "ginseng",
+        Core: ["ginseng"],
+        Expansions: ["panax ginseng", "asian ginseng"],
+        Mode: mode,
         Page: 2,
         Size: 5,
         ContentTypes: ["product", "service"],
@@ -17,24 +21,32 @@ public sealed class ElasticQueryBuilderTests
         Characteristics: ["100% Natural"]);
 
     [Fact]
-    public void BuildSearchBody_ContainsMultiMatchFiltersPagingHighlightAndAggregations()
+    public void Balanced_UsesOrWithFuzzinessAndBoostedExpansionShould()
     {
-        using var document = JsonDocument.Parse(ElasticQueryBuilder.BuildSearchBody(BuildRequest()));
-        var root = document.RootElement;
+        using var document = JsonDocument.Parse(
+            ElasticQueryBuilder.BuildSearchBody(BuildRequest(SearchModes.Balanced)));
+        var boolQuery = document.RootElement.GetProperty("query").GetProperty("bool");
+        var must = boolQuery.GetProperty("must")[0].GetProperty("multi_match");
 
-        Assert.Equal(5, root.GetProperty("from").GetInt32());
-        Assert.Equal(5, root.GetProperty("size").GetInt32());
-        Assert.True(root.GetProperty("track_total_hits").GetBoolean());
-
-        var boolQuery = root.GetProperty("query").GetProperty("bool");
-        var multiMatch = boolQuery.GetProperty("must")[0].GetProperty("multi_match");
-        Assert.Equal("ginseng testing", multiMatch.GetProperty("query").GetString());
-        Assert.Equal("best_fields", multiMatch.GetProperty("type").GetString());
-        Assert.Equal("or", multiMatch.GetProperty("operator").GetString());
-        Assert.Equal("AUTO", multiMatch.GetProperty("fuzziness").GetString());
+        Assert.Equal("ginseng", must.GetProperty("query").GetString());
+        Assert.Equal("or", must.GetProperty("operator").GetString());
+        Assert.Equal("1", must.GetProperty("minimum_should_match").GetString());
+        Assert.Equal("AUTO", must.GetProperty("fuzziness").GetString());
         Assert.Equal(
             ["title^3", "synonyms^2", "usage^1.5", "body"],
-            multiMatch.GetProperty("fields").EnumerateArray().Select(field => field.GetString()!).ToArray());
+            must.GetProperty("fields").EnumerateArray().Select(field => field.GetString()!).ToArray());
+
+        var shouldClauses = boolQuery.GetProperty("should").EnumerateArray().ToArray();
+        Assert.Equal(2, shouldClauses.Length);
+
+        var expansionShould = shouldClauses[0].GetProperty("multi_match");
+        Assert.Equal(ExpansionQuery, expansionShould.GetProperty("query").GetString());
+        Assert.Equal(0.4, expansionShould.GetProperty("boost").GetDouble(), precision: 3);
+        Assert.False(expansionShould.TryGetProperty("fuzziness", out _));
+
+        var phraseShould = shouldClauses[1].GetProperty("match_phrase").GetProperty("title");
+        Assert.Equal("ginseng", phraseShould.GetProperty("query").GetString());
+        Assert.Equal(2.0, phraseShould.GetProperty("boost").GetDouble(), precision: 3);
 
         var filters = boolQuery.GetProperty("filter").EnumerateArray().ToArray();
         Assert.Equal(4, filters.Length);
@@ -52,13 +64,13 @@ public sealed class ElasticQueryBuilderTests
             "100% Natural",
             filters[3].GetProperty("terms").GetProperty("characteristic")[0].GetString());
 
-        var highlight = root.GetProperty("highlight");
+        var highlight = document.RootElement.GetProperty("highlight");
         Assert.Equal("<em>", highlight.GetProperty("pre_tags")[0].GetString());
         Assert.Equal("</em>", highlight.GetProperty("post_tags")[0].GetString());
         Assert.True(highlight.GetProperty("fields").TryGetProperty("body", out _));
         Assert.True(highlight.GetProperty("fields").TryGetProperty("title", out _));
 
-        var aggregations = root.GetProperty("aggs");
+        var aggregations = document.RootElement.GetProperty("aggs");
         foreach (var field in new[] { "content_type", "product_category", "detail_category", "characteristic" })
         {
             Assert.Equal(
@@ -68,7 +80,87 @@ public sealed class ElasticQueryBuilderTests
     }
 
     [Fact]
-    public void BuildSearchBody_WithoutFilters_OmitsFilterClause()
+    public void Strict_RequiresEveryCoreTermButKeepsFuzzyMatchingAndLowBoostExpansionShould()
+    {
+        using var document = JsonDocument.Parse(
+            ElasticQueryBuilder.BuildSearchBody(BuildRequest(SearchModes.Strict)));
+        var boolQuery = document.RootElement.GetProperty("query").GetProperty("bool");
+        var must = boolQuery.GetProperty("must")[0].GetProperty("multi_match");
+
+        Assert.Equal("ginseng", must.GetProperty("query").GetString());
+        Assert.Equal("and", must.GetProperty("operator").GetString());
+        Assert.Equal("AUTO", must.GetProperty("fuzziness").GetString());
+        Assert.False(must.TryGetProperty("minimum_should_match", out _));
+
+        var shouldClauses = boolQuery.GetProperty("should").EnumerateArray().ToArray();
+        Assert.Single(shouldClauses);
+        var should = shouldClauses[0].GetProperty("multi_match");
+        Assert.Equal(ExpansionQuery, should.GetProperty("query").GetString());
+        Assert.Equal(0.3, should.GetProperty("boost").GetDouble(), precision: 3);
+    }
+
+    [Fact]
+    public void Strict_MultiWordCore_RequiresAllTermsAndStillAllowsFuzzyWordForms()
+    {
+        var request = BuildRequest(SearchModes.Strict) with
+        {
+            Query = "pesticide residue",
+            Core = ["pesticide", "residue"],
+            Expansions = ["pesticide residues"],
+        };
+
+        using var document = JsonDocument.Parse(ElasticQueryBuilder.BuildSearchBody(request));
+        var boolQuery = document.RootElement.GetProperty("query").GetProperty("bool");
+        var must = boolQuery.GetProperty("must")[0].GetProperty("multi_match");
+
+        Assert.Equal("pesticide residue", must.GetProperty("query").GetString());
+        Assert.Equal("and", must.GetProperty("operator").GetString());
+        Assert.Equal("AUTO", must.GetProperty("fuzziness").GetString());
+        var should = boolQuery.GetProperty("should")[0].GetProperty("multi_match");
+        Assert.Equal("pesticide residues", should.GetProperty("query").GetString());
+        Assert.Equal(0.3, should.GetProperty("boost").GetDouble(), precision: 3);
+    }
+
+    [Fact]
+    public void Balanced_MultiWordCore_AddsWholePhraseBoost()
+    {
+        var request = BuildRequest() with
+        {
+            Query = "pesticide residue",
+            Core = ["pesticide", "residue"],
+            Expansions = ["pesticide residues"],
+        };
+
+        using var document = JsonDocument.Parse(ElasticQueryBuilder.BuildSearchBody(request));
+        var shouldClauses = document.RootElement
+            .GetProperty("query")
+            .GetProperty("bool")
+            .GetProperty("should")
+            .EnumerateArray()
+            .ToArray();
+
+        Assert.Equal(2, shouldClauses.Length);
+        var phrase = shouldClauses[1].GetProperty("match_phrase").GetProperty("title");
+        Assert.Equal("pesticide residue", phrase.GetProperty("query").GetString());
+        Assert.Equal(2.0, phrase.GetProperty("boost").GetDouble(), precision: 3);
+    }
+
+    [Fact]
+    public void Broad_MergesCoreAndExpansionsIntoOneOrQuery()
+    {
+        using var document = JsonDocument.Parse(
+            ElasticQueryBuilder.BuildSearchBody(BuildRequest(SearchModes.Broad)));
+        var boolQuery = document.RootElement.GetProperty("query").GetProperty("bool");
+        var must = boolQuery.GetProperty("must")[0].GetProperty("multi_match");
+
+        Assert.Equal("ginseng panax ginseng asian ginseng", must.GetProperty("query").GetString());
+        Assert.Equal("or", must.GetProperty("operator").GetString());
+        Assert.Equal("AUTO", must.GetProperty("fuzziness").GetString());
+        Assert.False(boolQuery.TryGetProperty("should", out _));
+    }
+
+    [Fact]
+    public void Balanced_WithoutFilters_OmitsFilterClause()
     {
         var request = BuildRequest() with
         {
@@ -85,30 +177,20 @@ public sealed class ElasticQueryBuilderTests
     }
 
     [Fact]
-    public void BuildSearchBody_WithoutKeywords_FallsBackToOriginalQuery()
+    public void Balanced_WithoutCore_FallsBackToOriginalQuery()
     {
-        var request = BuildRequest() with { Keywords = [] };
+        var request = BuildRequest() with { Core = [], Expansions = [] };
 
         using var document = JsonDocument.Parse(ElasticQueryBuilder.BuildSearchBody(request));
-        var multiMatch = document.RootElement
-            .GetProperty("query")
-            .GetProperty("bool")
-            .GetProperty("must")[0]
-            .GetProperty("multi_match");
+        var boolQuery = document.RootElement.GetProperty("query").GetProperty("bool");
+        var must = boolQuery.GetProperty("must")[0].GetProperty("multi_match");
 
-        Assert.Equal("人参 检测", multiMatch.GetProperty("query").GetString());
-    }
-
-    [Fact]
-    public void BuildSearchBody_UsesKeywordJoinAndRequestedPageSize()
-    {
-        using var document = JsonDocument.Parse(ElasticQueryBuilder.BuildSearchBody(BuildRequest()));
-        var root = document.RootElement;
-        var multiMatch = root.GetProperty("query").GetProperty("bool").GetProperty("must")[0]
-            .GetProperty("multi_match");
-
-        Assert.Equal(5, root.GetProperty("from").GetInt32());
-        Assert.Equal("ginseng testing", multiMatch.GetProperty("query").GetString());
+        Assert.Equal("ginseng", must.GetProperty("query").GetString());
+        var shouldClauses = boolQuery.GetProperty("should").EnumerateArray().ToArray();
+        Assert.Single(shouldClauses);
+        var phrase = shouldClauses[0].GetProperty("match_phrase").GetProperty("title");
+        Assert.Equal("ginseng", phrase.GetProperty("query").GetString());
+        Assert.Equal(2.0, phrase.GetProperty("boost").GetDouble(), precision: 3);
     }
 
     [Fact]

@@ -2,11 +2,9 @@ namespace AiSearch.Api.Services;
 
 public sealed record QueryUnderstandingResult(
     string DetectedLanguage,
-    IReadOnlyList<string> Keywords,
-    string Mode);
-
-public static class QueryModes
+    IReadOnlyList<string> Core,
+    IReadOnlyList<string> Expansions)
 {
-    public const string LlmExpanded = "bm25+llm-expansion";
-    public const string Fallback = "bm25-only";
+    /// <summary>Kept for API compatibility: the union of core and expansions.</summary>
+    public IReadOnlyList<string> Keywords { get; } = Core.Concat(Expansions).ToArray();
 }

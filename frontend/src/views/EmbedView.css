@@ -143,8 +143,9 @@
 .embed-explain {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 5px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
   margin: 12px 0 16px;
   padding: 9px 12px;
   border: 1px solid var(--line);
@@ -152,20 +153,17 @@
   background: var(--canvas);
 }
 
-.embed-explain__label {
-  color: var(--brand-800);
-  font-size: 10.5px;
-  font-weight: 700;
+.embed-explain :deep(.query-terms) {
+  flex: 1;
+  min-width: min(100%, 260px);
 }
 
-.embed-keyword {
-  padding: 1px 6px;
-  border: 1px solid #d8eae2;
-  border-radius: 4px;
-  background: var(--surface);
-  color: var(--brand-800);
-  font-family: var(--font-mono);
-  font-size: 10px;
+.embed-explain__side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
 }
 
 .embed-explain__count {

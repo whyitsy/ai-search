@@ -47,11 +47,24 @@ public sealed class DeepSeekContractTests
         var systemPrompt = messages[0].Content;
 
         Assert.Equal("system", messages[0].Role);
-        Assert.Contains("keywords MUST be English", systemPrompt);
+        Assert.Contains("\"core\"", systemPrompt);
+        Assert.Contains("\"expansions\"", systemPrompt);
+        Assert.Contains("MUST be English", systemPrompt);
         Assert.Contains("Translate every Chinese term into English", systemPrompt);
         Assert.Contains("json", systemPrompt);
-        Assert.Contains("\"keywords\"", systemPrompt);
-        Assert.Contains("no stemming analyzer", systemPrompt);
+        Assert.Contains("stemming analyzer", systemPrompt);
+        Assert.Contains("Never treat related topics as expansions", systemPrompt);
+        Assert.Contains("ginseng root", systemPrompt);
+        Assert.Contains("检测", systemPrompt);
+        foreach (var forbidden in new[]
+                 {
+                     "testing", "analysis", "extract", "powder", "product", "quality", "service",
+                     "catalogue", "root",
+                 })
+        {
+            Assert.Contains(forbidden, systemPrompt);
+        }
+
         Assert.Equal("人参 检测", messages[1].Content);
     }
 

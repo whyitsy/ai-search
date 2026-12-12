@@ -63,6 +63,18 @@ public sealed class ApiEndpointTests : IClassFixture<WebApplicationFactory<Progr
     }
 
     [Fact]
+    public async Task Search_WithUnknownMode_ReturnsInvalidModeError()
+    {
+        using var client = _factory.CreateClient();
+        using var response = await client.GetAsync("/api/search?q=ginseng&mode=turbo");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Equal("invalid_mode", document.RootElement.GetProperty("code").GetString());
+    }
+
+    [Fact]
     public async Task Followup_WithFourRounds_ReturnsTooManyTurns()
     {
         using var client = _factory.CreateClient();

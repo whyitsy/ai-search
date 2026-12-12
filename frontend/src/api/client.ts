@@ -7,7 +7,7 @@ import type {
   SearchResponse,
   SuggestResponse,
 } from './types'
-import { FILTER_PARAM } from './types'
+import { DEFAULT_SEARCH_MODE, FILTER_PARAM } from './types'
 import { openEventSource, streamPost, type SseHandle, type SseHandlers } from './sse'
 import { mockFollowUp, mockOverview, mockSearch, mockSuggest } from './mock'
 
@@ -74,6 +74,7 @@ function buildSearchParams(request: SearchRequest): URLSearchParams {
     q: request.q,
     page: String(request.page ?? 1),
     size: String(request.size ?? 10),
+    mode: request.mode ?? DEFAULT_SEARCH_MODE,
   })
   const filters = request.filters
   if (filters) {

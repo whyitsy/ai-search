@@ -15,11 +15,17 @@ public static class PromptBuilder
     private const string QueryUnderstandingSystemPrompt = """
         You rewrite user search queries for an English-only product index of botanical/herbal products, extracts and testing services.
         The user may type Chinese or English. Return ONLY a JSON object (no markdown fences, no comments) shaped exactly like:
-        {"language":"zh","keywords":["ginseng","panax ginseng","testing","analysis"]}
+        {"language":"zh","core":["ginseng"],"expansions":["panax ginseng","asian ginseng"]}
         Rules:
-        - keywords MUST be English. Translate every Chinese term into English; never output Chinese words in keywords.
-        - Add 2-8 English search terms including synonyms, plural forms and stems/word-family variants (test -> testing, extract -> extracts/extraction); the index has no stemming analyzer.
-        - Keep every keyword short (1-4 words), never a sentence.
+        - "core": 1-3 English terms that are the meaningful words of the user's query. Translate Chinese into English; never output Chinese. Never add generic topic words to core.
+        - "expansions": 0-5 English synonyms, aliases or plural/stem variants of core, e.g. panax ginseng, asian ginseng, ginseng root. Expansions must stay semantically equivalent to core.
+        - core and expansions MUST be English. Translate every Chinese term into English.
+        - Include plural/stem variants (test -> testing, extract -> extracts/extraction) because the index has NO stemming analyzer.
+        - FORBIDDEN generic words: testing, test, analysis, analyse, analyses, extract, extraction, powder, product, quality, service, catalogue, supplier, price. Never add them to core or expansions unless the user's own query already contains that exact word.
+        - If the user's own query contains a generic word (e.g. 检测 -> testing, 提取物 -> extract), translate it and keep it in core; the ban only applies to words the user did not ask for.
+        - "root"/"roots" is never a valid standalone expansion; a plant-part phrase such as "ginseng root" is acceptable.
+        - Never treat related topics as expansions: searching "ginseng" must not add testing, analysis or extract.
+        - Keep every term short (1-4 words), never a sentence.
         - "language" is "zh" when the query is mainly Chinese, otherwise "en".
         - If the query is already English, keep its terms and add useful synonyms/inflections.
         - Output valid json only.

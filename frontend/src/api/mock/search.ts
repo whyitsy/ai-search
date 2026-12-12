@@ -5,10 +5,11 @@ import type {
   FacetGroup,
   SearchFilters,
   SearchItem,
+  SearchMode,
   SearchRequest,
   SearchResponse,
 } from '../types'
-import { createEmptyFilters } from '../types'
+import { createEmptyFilters, DEFAULT_SEARCH_MODE, isSearchMode } from '../types'
 import { MOCK_CONTENT_TYPE_LABEL, MOCK_DOCS } from './docs'
 import type { MockDoc } from './model'
 import { expandQuery, toQueryInfo } from './query'
@@ -58,9 +59,17 @@ interface ScoredDoc {
   doc: MockDoc
   score: number
   matched: string[]
+  qualifies: boolean
 }
 
-function scoreDoc(doc: MockDoc, keywords: string[]): ScoredDoc {
+interface TermHit {
+  term: string
+  score: number
+}
+
+function termScore(doc: MockDoc, keyword: string): number {
+  const needle = keyword.toLowerCase()
+  if (needle.length < 2) return 0
   const title = doc.title.toLowerCase()
   const meta = [
     doc.catNo ?? '',
@@ -73,22 +82,51 @@ function scoreDoc(doc: MockDoc, keywords: string[]): ScoredDoc {
     .toLowerCase()
   const body = doc.body.toLowerCase()
   let score = 0
-  const matched: string[] = []
+  if (title.includes(needle)) score += 8
+  if (meta.includes(needle)) score += 4
+  const occurrences = countOccurrences(body, needle)
+  if (occurrences > 0) score += Math.min(occurrences, 5) * 1.5
+  return score
+}
 
-  for (const keyword of keywords) {
-    const needle = keyword.toLowerCase()
-    if (needle.length < 2) continue
-    let local = 0
-    if (title.includes(needle)) local += 8
-    if (meta.includes(needle)) local += 4
-    const occurrences = countOccurrences(body, needle)
-    if (occurrences > 0) local += Math.min(occurrences, 5) * 1.5
-    if (local > 0) {
-      score += local
-      matched.push(needle)
-    }
+function findHits(doc: MockDoc, terms: string[]): TermHit[] {
+  const hits: TermHit[] = []
+  for (const term of terms) {
+    const score = termScore(doc, term)
+    if (score > 0) hits.push({ term: term.toLowerCase(), score })
   }
-  return { doc, score, matched }
+  return hits
+}
+
+function scoreDoc(
+  doc: MockDoc,
+  core: string[],
+  expansions: string[],
+  mode: SearchMode,
+): ScoredDoc {
+  const coreHits = findHits(doc, core)
+  const expansionHits = findHits(doc, expansions)
+
+  let qualifies = false
+  if (core.length === 0) {
+    qualifies = expansionHits.length > 0
+  } else if (mode === 'strict') {
+    qualifies = coreHits.length === core.length
+  } else if (mode === 'balanced') {
+    qualifies = coreHits.length > 0
+  } else {
+    qualifies = coreHits.length > 0 || expansionHits.length > 0
+  }
+
+  if (!qualifies) {
+    return { doc, score: 0, matched: [], qualifies: false }
+  }
+
+  const scoredTerms =
+    mode === 'strict' && core.length > 0 ? coreHits : [...coreHits, ...expansionHits]
+  const matched = scoredTerms.map((hit) => hit.term)
+  const score = scoredTerms.reduce((total, hit) => total + hit.score, 0)
+  return { doc, score, matched, qualifies: true }
 }
 
 function escapeForEm(value: string, keywords: string[]): string {
@@ -237,16 +275,16 @@ export async function mockSearch(
 ): Promise<SearchResponse> {
   await delay(260 + Math.round(Math.random() * 160), signal)
 
-  const query = toQueryInfo(request.q)
+  const mode = isSearchMode(request.mode) ? request.mode : DEFAULT_SEARCH_MODE
+  const query = toQueryInfo(request.q, mode)
   const filters = normalizeFilters(request.filters)
   const expansion = expandQuery(request.q)
-  const keywords = expansion.keywords
   const size = Math.min(Math.max(request.size ?? 10, 1), 50)
   const page = Math.max(request.page ?? 1, 1)
 
   const scored = MOCK_DOCS
-    .map((doc) => scoreDoc(doc, keywords))
-    .filter((entry) => entry.score > 0)
+    .map((doc) => scoreDoc(doc, expansion.core, expansion.expansions, mode))
+    .filter((entry) => entry.qualifies && entry.score > 0)
     .filter((entry) => docMatches(entry.doc, filters))
     .sort((a, b) => b.score - a.score || a.doc.title.localeCompare(b.doc.title))
 

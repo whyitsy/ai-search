@@ -10,14 +10,18 @@ import ResultSkeleton from '@/components/ResultSkeleton.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import ErrorState from '@/components/ErrorState.vue'
 import FollowUpPanel from '@/components/FollowUpPanel.vue'
+import ModeSwitch from '@/components/ModeSwitch.vue'
+import QueryTerms from '@/components/QueryTerms.vue'
 
 const {
   route,
   routeFilters,
+  routeMode,
   store,
   ai,
   highlightedId,
   submitSearch,
+  setMode,
   toggleFilter,
   clearFilters,
   loadMore,
@@ -58,6 +62,20 @@ const activeFilterCount = computed(() =>
 
 const canFollowup = computed(
   () => store.status === 'success' && store.items.length > 0 && Boolean(store.searchId),
+)
+
+watch(
+  () => [store.status, store.total] as const,
+  ([status, total]) => {
+    if (status === 'success' && total === 0) followupOpen.value = false
+  },
+)
+
+watch(
+  () => route.fullPath,
+  () => {
+    followupOpen.value = false
+  },
 )
 
 const summary = computed(() => {
@@ -170,7 +188,11 @@ onBeforeUnmount(() => {
         </section>
 
         <AiOverview
-          v-if="!isIdle && store.status !== 'error'"
+          v-if="
+            !isIdle &&
+            store.status !== 'error' &&
+            (store.status === 'loading' || store.total > 0)
+          "
           :status="aiStatus"
           :text="aiText"
           :citations="aiCitations"
@@ -182,6 +204,7 @@ onBeforeUnmount(() => {
         />
 
         <FollowUpPanel
+          v-if="canFollowup"
           :open="followupOpen"
           :search-id="store.searchId"
           :citations="aiCitations"
@@ -192,19 +215,18 @@ onBeforeUnmount(() => {
         />
 
         <div v-if="store.status === 'success'" class="query-explain">
-          <div class="query-explain__line">
-            <span class="query-explain__label">已扩展关键词：</span>
-            <span v-if="store.keywords.length" class="query-explain__chips">
-              <span v-for="keyword in store.keywords" :key="keyword" class="keyword">
-                {{ keyword }}
-              </span>
-            </span>
-            <span v-else class="muted">No additional terms returned.</span>
+          <div class="query-explain__top">
+            <QueryTerms
+              :core="store.core"
+              :expansions="store.expansions"
+              :keywords="store.keywords"
+            />
+            <ModeSwitch :model-value="routeMode" @update:model-value="setMode" />
           </div>
           <p class="query-explain__meta">
             Original query “{{ store.query }}”
             <span v-if="store.detectedLanguage">· language: {{ store.detectedLanguage }}</span>
-            <span v-if="store.response">· mode: {{ store.response.query.mode }}</span>
+            <span>· mode: {{ routeMode }}</span>
           </p>
         </div>
 
@@ -246,8 +268,10 @@ onBeforeUnmount(() => {
               v-else
               :query="store.query"
               :has-filters="activeFilterCount > 0"
+              :mode="routeMode"
               @clear-filters="clearFilters"
               @example="submitSearch"
+              @broad-retry="setMode('broad')"
             />
 
             <div v-if="store.items.length" class="load-more">

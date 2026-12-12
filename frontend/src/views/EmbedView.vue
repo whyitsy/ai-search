@@ -8,13 +8,17 @@ import ResultCard from '@/components/ResultCard.vue'
 import ResultSkeleton from '@/components/ResultSkeleton.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import ErrorState from '@/components/ErrorState.vue'
+import ModeSwitch from '@/components/ModeSwitch.vue'
+import QueryTerms from '@/components/QueryTerms.vue'
 
 const {
   route,
+  routeMode,
   store,
   ai,
   highlightedId,
   submitSearch,
+  setMode,
   loadMore,
   retry,
   jumpToCitation,
@@ -104,6 +108,7 @@ function search(value: string): void {
 
       <template v-else>
         <AiOverview
+          v-if="store.status !== 'error' && (store.status === 'loading' || store.total > 0)"
           :status="aiStatus"
           :text="aiText"
           :citations="aiCitations"
@@ -114,13 +119,17 @@ function search(value: string): void {
         />
 
         <div v-if="store.status === 'success'" class="embed-explain">
-          <span class="embed-explain__label">已扩展关键词：</span>
-          <span v-for="keyword in store.keywords" :key="keyword" class="embed-keyword">
-            {{ keyword }}
-          </span>
-          <span class="embed-explain__count">
-            {{ store.total }} {{ store.total === 1 ? 'result' : 'results' }}
-          </span>
+          <QueryTerms
+            :core="store.core"
+            :expansions="store.expansions"
+            :keywords="store.keywords"
+          />
+          <div class="embed-explain__side">
+            <ModeSwitch :model-value="routeMode" @update:model-value="setMode" />
+            <span class="embed-explain__count">
+              {{ store.total }} {{ store.total === 1 ? 'result' : 'results' }}
+            </span>
+          </div>
         </div>
 
         <div v-if="store.status === 'loading'" class="embed-loading">
@@ -143,8 +152,10 @@ function search(value: string): void {
             v-else
             :query="store.query"
             :has-filters="activeFilterCount > 0"
+            :mode="routeMode"
             @clear-filters="clearFilters"
             @example="submitSearch"
+            @broad-retry="setMode('broad')"
           />
 
           <div v-if="store.items.length" class="embed-more">

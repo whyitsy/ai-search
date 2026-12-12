@@ -35,11 +35,18 @@ public static class SearchQueryParser
             page = 1;
         }
 
+        if (!SearchModes.TryNormalize(query["mode"].ToString(), out var mode))
+        {
+            error = new ErrorResponse("invalid_mode", "mode 仅支持 strict、balanced、broad");
+            return false;
+        }
+
         var size = Math.Clamp(ParseInt(query["size"], DefaultSize), 1, MaxSize);
         input = new SearchRequestInput(
             q,
             page,
             size,
+            mode,
             ParseList(query["content_type"]),
             ParseList(query["product_category"]),
             ParseList(query["detail_category"]),

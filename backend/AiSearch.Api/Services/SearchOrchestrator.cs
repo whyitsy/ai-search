@@ -8,25 +8,37 @@ public sealed class SearchOrchestrator
     private readonly QueryUnderstandingService _queryUnderstanding;
     private readonly ElasticSearchService _elastic;
     private readonly SearchResultCache _cache;
+    private readonly ILogger<SearchOrchestrator> _logger;
 
     public SearchOrchestrator(
         QueryUnderstandingService queryUnderstanding,
         ElasticSearchService elastic,
-        SearchResultCache cache)
+        SearchResultCache cache,
+        ILogger<SearchOrchestrator> logger)
     {
         _queryUnderstanding = queryUnderstanding;
         _elastic = elastic;
         _cache = cache;
+        _logger = logger;
     }
 
     public async Task<SearchResponseDto> SearchAsync(
         SearchRequestInput input,
         CancellationToken cancellationToken)
     {
+        _logger.LogInformation(
+            "Search request q={Query} mode={Mode} page={Page} size={Size}",
+            input.Query,
+            input.Mode,
+            input.Page,
+            input.Size);
+
         var understanding = await _queryUnderstanding.UnderstandAsync(input.Query, cancellationToken);
         var executionRequest = new SearchExecutionRequest(
             input.Query,
-            understanding.Keywords,
+            understanding.Core,
+            understanding.Expansions,
+            input.Mode,
             input.Page,
             input.Size,
             input.ContentTypes,
@@ -43,7 +55,9 @@ public sealed class SearchOrchestrator
                 input.Query,
                 understanding.DetectedLanguage,
                 understanding.Keywords,
-                understanding.Mode),
+                understanding.Core,
+                understanding.Expansions,
+                input.Mode),
             mapped.Total,
             mapped.TookMs,
             input.Page,

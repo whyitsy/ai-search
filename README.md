@@ -22,7 +22,10 @@
 2. 看结果左栏分面：按「内容类型 / 产品品类 / 详情分类 / 特性」收窄。
 3. 看结果上方的 **AI 概览**：逐字生成，每句话后面有 `[1]` `[2]`，点一下会跳到对应结果并高亮。
 4. 在概览下方点「追问」，问一句 `这些有检测服务吗？`，最多 3 轮。
-5. 结果顶部会显示「已扩展关键词」——这是 LLM 把中文问题翻译/扩展成的英文检索词，用来解释"为什么召回这些"。
+5. 结果顶部会分开显示 **核心词**（主色胶囊）与 **扩展词**（浅色胶囊）——前者决定召回，后者只加分，
+   这就是"为什么召回这些"的答案。
+6. 结果区上方有 **严格 / 标准 / 宽松** 三档切换：严格=核心词全部命中，宽松=扩展词也参与召回。
+   搜 `ginseng` 时三档的条数差异最能说明问题（严格几条 vs 宽松几十条）。
 
 ---
 
@@ -51,16 +54,14 @@
 | 层 | 选型 | 为什么 |
 |---|---|---|
 | 抓取 | Python 3.12（requests + BeautifulSoup） | 单线程 + 1.2–2s 间隔，对 PHP 站最温和 |
-| 检索 | 腾讯云 Elasticsearch Serverless 7.10.1 | 客户要求 ELK；Serverless 免运维、按量计费 |
+| 检索 | 腾讯云 Elasticsearch Serverless 7.10.1 | Serverless 免运维、按量计费 |
 | 管道 | Logstash 7.10.1（file → json → ES） | ELK 的 L 段，可重放；不可用时降级为 `ingest.py` |
 | 后端 | ASP.NET Core .NET 10 + Elasticsearch.Net 7.17 | 与岗位技术栈一致；7.x 客户端对接 7.10 集群 |
 | LLM | `deepseek-flash`（关 thinking） | 便宜、中文好；两次调用：查询理解 + 流式摘要 |
-| 前端 | Vue 3 + Vite + TypeScript | 与岗位技术栈一致；原生 CSS 变量，不引 UI 库 |
+| 前端 | Vue 3 + Vite + TypeScript | 原生 CSS 变量，不引 UI 库 |
 | 部署 | Docker Compose（caddy / web / api / logstash） | 单机、四个容器、演示期够用 |
 
-取舍细节见 [ADR-0001](docs/adr/0001-用云上ES-Serverless而非自建ELK.md)、
-[ADR-0002](docs/adr/0002-检索走BM25加LLM查询理解而非向量.md)、
-[ADR-0003](docs/adr/0003-独立站加嵌入片段而非改造客户WordPress.md)。
+取舍细节见 [ADR-0001](docs/adr/0001-用云上ES-Serverless而非自建ELK.md)、[ADR-0002](docs/adr/0002-检索走BM25加LLM查询理解而非向量.md)。
 
 ---
 
@@ -158,6 +159,8 @@ npm run dev                     # 联调模式，/api 代理到 127.0.0.1:8080
 | `extract` 查不到 `extracts` | 索引没有词干分析器（`ik_max_word`） | LLM 查询理解层补词形变化与同义词 |
 | 中文查询 0 命中 | 语料是英文 | LLM 查询理解做中→英翻译，界面回显改写词 |
 | AI 概览卡住不出字 | 中间层缓冲了 SSE | Nginx `proxy_buffering off` + 后端 `flush` |
+| 搜 `ginseng` 混进 Ginger/Maca Root Extract | 通用词被当成同义词扩展 + 查询用 `or` 铺开 | `core`/`expansions` 分离（core 进 must）、通用词黑名单、三档严格度 |
+| 同一查询两次结果条数不同 | 查询理解每次都重新调模型 | 按归一化查询缓存 10 分钟 |
 | API 容器启动即 `No usable version of libssl was found` | 自包含发布仍依赖 OpenSSL/ICU，`debian:slim` 没带 | 镜像里装 `libssl3 libicu72` |
 | 容器健康但 compose 判 unhealthy | compose 的 healthcheck 用了 curl，离线镜像里没有 | 改成 `bash -c 'exec 3<>/dev/tcp/...'` |
 | `widget.js` 返回 403、首页正常 | 构建产物文件权限 600，Nginx worker 读不到 | 构建前 `chmod -R a+rX dist` |

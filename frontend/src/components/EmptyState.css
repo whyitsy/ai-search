@@ -39,6 +39,23 @@
   font-size: 13px;
 }
 
+.empty-state p.empty-state__query {
+  margin-top: 3px;
+  color: #6e817a;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.empty-state__broad {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 11px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 999px;
+  color: #8a9c95;
+  font-size: 11px;
+}
+
 .empty-state__actions {
   display: flex;
   flex-wrap: wrap;
