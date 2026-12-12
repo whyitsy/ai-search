@@ -28,7 +28,7 @@ const examples = ['Panax ginseng', 'pesticide residue testing', '人参 检测']
         <path d="M10.5 14h7M14 10.5v7" opacity=".55" />
       </svg>
     </span>
-    <h2>没有找到相关结果</h2>
+    <h2>No matching results</h2>
     <p class="empty-state__query">No results for “{{ query }}”.</p>
     <p v-if="hasFilters">
       One or more filters may be excluding every record. Clear the filters to see the full
@@ -44,9 +44,9 @@ const examples = ['Panax ginseng', 'pesticide residue testing', '人参 检测']
         class="btn btn--small"
         @click="emit('broadRetry')"
       >
-        用宽松模式再试一次
+        Try broad mode
       </button>
-      <span v-else class="empty-state__broad">当前已是宽松模式</span>
+      <span v-else class="empty-state__broad">Already in broad mode</span>
       <button
         v-if="hasFilters"
         type="button"

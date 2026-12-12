@@ -4,7 +4,7 @@ function inline(value: string): string {
   return value
     .replace(
       /\[(\d{1,2})\]/g,
-      '<button type="button" class="cite-ref" data-citation="$1" aria-label="查看来源 $1">[$1]</button>',
+      '<button type="button" class="cite-ref" data-citation="$1" aria-label="View source $1">[$1]</button>',
     )
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/`([^`]+)`/g, '<code>$1</code>')

@@ -1,5 +1,5 @@
 /**
- * Wire types mirroring docs/04-接口契约.md.
+ * Wire types mirroring docs/05-设计思路.md.
  * Keep field names identical to the JSON contract — no renaming in the API layer.
  */
 
@@ -12,15 +12,15 @@ export type SearchMode = (typeof SEARCH_MODES)[number]
 export const DEFAULT_SEARCH_MODE: SearchMode = 'balanced'
 
 export const SEARCH_MODE_LABEL: Record<SearchMode, string> = {
-  strict: '严格',
-  balanced: '标准',
-  broad: '宽松',
+  strict: 'Strict',
+  balanced: 'Balanced',
+  broad: 'Broad',
 }
 
 export const SEARCH_MODE_HINT: Record<SearchMode, string> = {
-  strict: '只返回同时命中全部核心词的结果',
-  balanced: '命中任一核心词即可，允许拼写容错',
-  broad: '核心词与扩展词任意命中，召回最多',
+  strict: 'Only results that match every core term',
+  balanced: 'Any core term may match; typos and word forms tolerated',
+  broad: 'Core and expanded terms both count; widest recall',
 }
 
 export function isSearchMode(value: unknown): value is SearchMode {

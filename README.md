@@ -41,7 +41,7 @@
 数据链路（离线、可重放）：
 
 ```
-测试站点 ──低频抓取(393+354 请求)──▶ data/*.jsonl ──merge──▶ items.jsonl(685) ──Logstash──▶ ES
+测试站点 ──低频抓取(~860 请求)──▶ data/*.jsonl ──merge──▶ items.jsonl(785) ──Logstash──▶ ES
 ```
 
 ---
@@ -113,6 +113,8 @@ npm run dev                    # 联调，/api 代理到 127.0.0.1:18080
 |---|---|---|
 | 搜 `ginseng` 混进 Ginger/Maca Root Extract | 通用词被当同义词 + `operator: or` 铺开 | 核心词/扩展词分离、通用词黑名单、三档严格度 |
 | 同一查询两次结果条数不同 | 查询理解每次都重新调模型 | 按归一化查询缓存 10 分钟 |
+| 搜货号 `hbp-010` 找不到产品 | `cat_no` 没进检索字段，且 keyword 大小写敏感 | 识别货号形态 → `term cat_no`（case-insensitive）+ 严格文本兜底 |
+| 搜 `ginseng` 只出 4 个产品（实际 7 个） | 导航有 9 个品类，第一版只抓了 7 个 | 补抓漏掉的两个品类并增量灌入 |
 | `PUT /索引` 报 not supported | 数据面只放行写/查 URI | 索引由控制台创建，代码只写不建 |
 | 聚合报 text field 不支持 | 控制台 JSON 框是"数据样例"不是 mapping | 按字段表手填 text/keyword |
 | 写入 400 缺 `@timestamp` | 索引是 data stream，时间字段强制 | 文档统一补 `@timestamp` |

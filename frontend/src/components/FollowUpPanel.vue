@@ -186,16 +186,16 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
 
     <div v-if="atLimit" class="followup__limit-bar">
       <p>
-        <strong>已达到 3 轮追问上限</strong>
+        <strong>3-round follow-up limit reached</strong>
         <span>Start a new session to keep asking questions about these results.</span>
       </p>
       <button type="button" class="btn btn--small" @click="emit('newSession')">
-        开启新会话
+        Start a new session
       </button>
     </div>
 
     <form class="followup__composer" @submit.prevent="send()">
-      <label class="sr-only" for="followup-input">追问输入框 · Follow-up question</label>
+      <label class="sr-only" for="followup-input">Follow-up question</label>
       <input
         id="followup-input"
         ref="inputRef"
@@ -204,7 +204,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
         class="followup__input"
         :placeholder="
           atLimit
-            ? '已达到 3 轮追问上限'
+            ? '3-round follow-up limit reached'
             : isBusy
               ? 'Waiting for the answer…'
               : 'Ask about pricing, specifications, testing…'

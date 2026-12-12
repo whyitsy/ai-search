@@ -111,7 +111,7 @@ function sectionId(group: FacetGroup): string {
         class="facet-panel__clear"
         @click="emit('clear')"
       >
-        清除全部
+        Clear all
       </button>
     </div>
 

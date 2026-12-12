@@ -206,4 +206,46 @@ public sealed class ElasticQueryBuilderTests
             ["title"],
             root.GetProperty("_source").EnumerateArray().Select(value => value.GetString()!).ToArray());
     }
+
+    [Theory]
+    [InlineData("hbp-010", true)]
+    [InlineData("SDE-006", true)]
+    [InlineData("SHB-001", true)]
+    [InlineData("ginseng", false)]
+    [InlineData("pesticide residue", false)]
+    [InlineData("panax ginseng", false)]
+    public void IsCatalogLike_DetectsCatalogNumbersOnly(string query, bool expected)
+    {
+        Assert.Equal(expected, ElasticQueryBuilder.IsCatalogLike(query));
+    }
+
+    [Fact]
+    public void CatalogNumberQuery_AddsCaseInsensitiveTermOnCatNo()
+    {
+        var request = BuildRequest() with
+        {
+            Query = "hbp-010",
+            Core = ["hbp-010"],
+            Expansions = [],
+        };
+
+        using var document = JsonDocument.Parse(ElasticQueryBuilder.BuildSearchBody(request));
+        var boolQuery = document.RootElement.GetProperty("query").GetProperty("bool");
+        var wrapper = boolQuery.GetProperty("must")[0].GetProperty("bool");
+        Assert.Equal(1, wrapper.GetProperty("minimum_should_match").GetInt32());
+
+        var shouldClauses = wrapper.GetProperty("should").EnumerateArray().ToArray();
+        Assert.Equal(2, shouldClauses.Length);
+
+        var term = shouldClauses[0].GetProperty("term").GetProperty("cat_no");
+        Assert.Equal("hbp-010", term.GetProperty("value").GetString());
+        Assert.True(term.GetProperty("case_insensitive").GetBoolean());
+        Assert.Equal(20.0, term.GetProperty("boost").GetDouble(), precision: 3);
+
+        // 文本兜底仍然保留，但必须是严格 AND、不带 fuzziness（否则货号查询会被放大）
+        var fallback = shouldClauses[1].GetProperty("multi_match");
+        Assert.Equal("hbp-010", fallback.GetProperty("query").GetString());
+        Assert.Equal("and", fallback.GetProperty("operator").GetString());
+        Assert.False(fallback.TryGetProperty("fuzziness", out _));
+    }
 }

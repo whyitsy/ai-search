@@ -85,7 +85,7 @@ const stateLabel = computed(() => {
           <svg viewBox="0 0 24 24"><path d="M12 8v5M12 16.5v.5" /><circle cx="12" cy="12" r="8.5" /></svg>
         </span>
         <div>
-          <h3>AI 概览暂不可用</h3>
+          <h3>AI overview is temporarily unavailable</h3>
           <p>
             The summary could not be generated. Search results are unaffected and remain
             available below.

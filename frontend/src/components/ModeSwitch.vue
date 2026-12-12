@@ -14,8 +14,8 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div class="mode-switch" role="group" aria-label="检索严格度">
-    <span class="mode-switch__label">匹配严格度</span>
+  <div class="mode-switch" role="group" aria-label="Search strictness">
+    <span class="mode-switch__label">Match strictness</span>
     <div class="mode-switch__options">
       <button
         v-for="mode in SEARCH_MODES"

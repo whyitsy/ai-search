@@ -120,7 +120,7 @@ function collectionLink(collection: Collection): { path: string; query: Record<s
           </li>
           <li>
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3.5h9l3 3v10H4zM12.5 3.5v3.5H16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /></svg>
-            中文提问 · English corpus
+            Chinese queries · English corpus
           </li>
         </ul>
       </div>

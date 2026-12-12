@@ -21,7 +21,7 @@ const hasSplit = computed(() => props.core.length > 0 || props.expansions.length
   <div class="query-terms">
     <template v-if="hasSplit">
       <div v-if="core.length" class="term-line">
-        <span class="term-label term-label--core">核心词</span>
+        <span class="term-label term-label--core">Core terms</span>
         <span class="term-chips">
           <span v-for="term in core" :key="term" class="term-chip term-chip--core">
             {{ term }}
@@ -29,7 +29,7 @@ const hasSplit = computed(() => props.core.length > 0 || props.expansions.length
         </span>
       </div>
       <div v-if="expansions.length" class="term-line">
-        <span class="term-label">扩展词</span>
+        <span class="term-label">Expanded terms</span>
         <span class="term-chips">
           <span
             v-for="term in expansions"
@@ -42,7 +42,7 @@ const hasSplit = computed(() => props.core.length > 0 || props.expansions.length
       </div>
     </template>
     <div v-else class="term-line">
-      <span class="term-label">已扩展关键词：</span>
+      <span class="term-label">Expanded keywords:</span>
       <span v-if="keywords.length" class="term-chips">
         <span v-for="term in keywords" :key="term" class="term-chip term-chip--fallback">
           {{ term }}

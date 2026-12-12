@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using AiSearch.Api.Models;
 
 namespace AiSearch.Api.Services;
@@ -33,6 +34,11 @@ public static class ElasticQueryBuilder
     private const double StrictExpansionBoost = 0.3;
     private const double BalancedExpansionBoost = 0.4;
     private const double BalancedPhraseBoost = 2.0;
+    private const double CatalogNumberBoost = 20.0;
+
+    // 形如 hbp-010 / SDE-006 / SHB-001：无空格、含数字、短
+    private static readonly Regex CatalogLikePattern =
+        new(@"^[A-Za-z0-9][A-Za-z0-9\-_./]{2,}$", RegexOptions.Compiled);
 
     public static string BuildSearchBody(SearchExecutionRequest request)
     {
@@ -84,6 +90,41 @@ public static class ElasticQueryBuilder
             {
                 boolQuery["should"] = should;
             }
+        }
+
+        // 货号精确查询：文本字段里没有货号，必须单独走 cat_no 的 term 查询。
+        // 用 case_insensitive 是为了兼容用户输入 hbp-010 而索引里存的是 HbP-010。
+        if (IsCatalogLike(request.Query))
+        {
+            boolQuery.Remove("should");
+            boolQuery["must"] = new object[]
+            {
+                new Dictionary<string, object>
+                {
+                    ["bool"] = new Dictionary<string, object>
+                    {
+                        ["should"] = new object[]
+                        {
+                            new Dictionary<string, object>
+                            {
+                                ["term"] = new Dictionary<string, object>
+                                {
+                                    ["cat_no"] = new Dictionary<string, object>
+                                    {
+                                        ["value"] = request.Query.Trim(),
+                                        ["case_insensitive"] = true,
+                                        ["boost"] = CatalogNumberBoost,
+                                    },
+                                },
+                            },
+                            // 兜底只做严格文本匹配（AND、不加 fuzziness）：
+                            // 货号查询不该被模糊匹配放大成上百条无关结果。
+                            MultiMatch(request.Query.Trim(), @operator: "and"),
+                        },
+                        ["minimum_should_match"] = 1,
+                    },
+                },
+            };
         }
 
         var filters = new List<object>();
@@ -210,6 +251,15 @@ public static class ElasticQueryBuilder
             .Select(value => value.Trim())
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToArray();
+
+    public static bool IsCatalogLike(string query)
+    {
+        var trimmed = (query ?? "").Trim();
+        return trimmed.Length is >= 3 and <= 32
+            && !trimmed.Contains(' ')
+            && CatalogLikePattern.IsMatch(trimmed)
+            && trimmed.Any(char.IsDigit);
+    }
 
     private static void AddTermsFilter(List<object> filters, string field, IReadOnlyList<string> values)
     {

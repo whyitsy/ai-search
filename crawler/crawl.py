@@ -47,6 +47,8 @@ CATEGORIES = {
     "fruit-and-vegetable-powder": "Fruit and Vegetable Powder",
     "premium-spices": "Premium Spices",
     "herbs-standards": "Herbs Standards",
+    "homology-of-medicine-and-food": "Homology of Medicine and Food",
+    "chinese-herbal-medicine": "Chinese Herbal Medicine",
 }
 
 # Pages we never want as "content": item detail pages and the home page.
@@ -91,9 +93,19 @@ def read_jsonl(path: Path) -> list[dict]:
 
 def cmd_products(fetcher: Fetcher, args: argparse.Namespace) -> None:
     out = DATA_DIR / "products.jsonl"
-    out.unlink(missing_ok=True)
+    only = {slug.strip() for slug in args.only.split(",") if slug.strip()}
+    if only:
+        # 增量补抓：保留已有记录，只追加指定品类
+        existing = read_jsonl(out)
+        seen = {row["id"] for row in existing}
+    else:
+        out.unlink(missing_ok=True)
+        existing, seen = [], set()
+
     total = 0
     for slug, display in CATEGORIES.items():
+        if only and slug not in only:
+            continue
         first_url = f"{BASE_URL}/{slug}.html"
         try:
             html = fetcher.get(first_url)
@@ -110,9 +122,11 @@ def cmd_products(fetcher: Fetcher, args: argparse.Namespace) -> None:
             html = fetcher.get(f"{first_url}?&page={page}")
             _, page_items, _ = parse_list_page(html, BASE_URL)
             rows.extend(item_row(item, title, slug) for item in page_items)
+        rows = [row for row in rows if row["id"] not in seen]
+        seen.update(row["id"] for row in rows)
         write_jsonl(out, rows)
         total += len(rows)
-        print(f"[ok] {slug}: {len(rows)} 条 / {last_page} 页")
+        print(f"[ok] {slug}: +{len(rows)} 条 / {last_page} 页")
     print(f"[done] products={total} → {out}")
 
 
@@ -245,6 +259,7 @@ def main() -> None:
     parser.add_argument("--categories", default="", help="只抓这些品类的详情，逗号分隔")
     parser.add_argument("--detail-limit", type=int, default=0, help="详情最多抓几条（0=不限）")
     parser.add_argument("--pages-limit", type=int, default=0, help="内容页最多抓几个（0=不限）")
+    parser.add_argument("--only", default="", help="products 模式只抓这些品类（逗号分隔，增量追加）")
     parser.add_argument("--min-delay", type=float, default=1.2)
     parser.add_argument("--max-delay", type=float, default=2.0)
     args = parser.parse_args()
