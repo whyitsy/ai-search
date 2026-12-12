@@ -14,6 +14,7 @@
 
 .search-toolbar__inner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 14px;
   min-width: 0;
@@ -23,6 +24,12 @@
 .search-toolbar__bar {
   width: min(100%, 620px);
   min-width: 0;
+}
+
+.search-toolbar__mode {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
 }
 
 .search-toolbar__hint {
@@ -178,10 +185,18 @@
   gap: 12px;
 }
 
+.query-explain__top .query-terms {
+  flex: 1;
+  min-width: 0;
+}
+
 .query-explain__meta {
-  margin-top: 5px;
+  flex-shrink: 0;
+  margin: 0;
   color: #93a59e;
   font-size: 10px;
+  text-align: right;
+  white-space: nowrap;
 }
 
 @media (max-width: 640px) {
@@ -189,5 +204,10 @@
     flex-direction: column;
     align-items: stretch;
     gap: 9px;
+  }
+
+  .query-explain__meta {
+    text-align: left;
+    white-space: normal;
   }
 }

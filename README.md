@@ -5,7 +5,7 @@
 
 - **在线 Demo**：<https://search.kkynet.site>
 - **技术栈**：Python 抓取 / 腾讯云 ES Serverless / ASP.NET Core .NET 10 / Vue 3 + Vite / Docker Compose
-- **参考交互**：<https://www.ptglab.com/results?q=cd>（借鉴体验，不照搬字段）
+- **参考交互**：<https://www.ptglab.com/results?q=cd>（借鉴体验）
 
 ![首页](assets/screenshots/live-home.png)
 
@@ -15,10 +15,10 @@
 
 ---
 
-## 3 分钟体验
+## 体验
 
 1. 输入 `ginseng`：结果上方先出 **AI 概览**，每句带 `[1][2]`，点编号跳到对应卡片并高亮。
-2. 左栏 **分面**：按内容类型 / 产品品类 / 详情分类 / 特性收窄。
+2. 左栏 **分面**：按内容类型 / 产品品类 / 详情分类 / 特性过滤。
 3. 结果上方的 **核心词 / 扩展词**：核心词决定召回，扩展词只加分——这就是"为什么召回这些"。
 4. **严格 / 标准 / 宽松** 三档：搜 `ginseng` 时严格 5 条、宽松 50+ 条，差异一眼可见。
 5. 点 **Ask a follow-up**：在概览下方原地展开对话，最多 3 轮，复用本次结果。

@@ -172,6 +172,17 @@
   .search-toolbar__hint {
     display: none;
   }
+
+  /* 小屏把严格度控件放到第二行，避免和搜索框、筛选按钮挤在一起 */
+  .search-toolbar__bar {
+    flex: 1;
+    width: auto;
+  }
+
+  .search-toolbar__mode {
+    order: 5;
+    width: 100%;
+  }
 }
 
 @media (max-width: 640px) {

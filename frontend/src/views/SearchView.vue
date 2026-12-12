@@ -133,6 +133,9 @@ onBeforeUnmount(() => {
             @submit="submitSearch"
           />
         </div>
+        <div class="search-toolbar__mode">
+          <ModeSwitch :model-value="routeMode" @update:model-value="setMode" />
+        </div>
         <button
           v-if="!isIdle"
           type="button"
@@ -221,13 +224,12 @@ onBeforeUnmount(() => {
               :expansions="store.expansions"
               :keywords="store.keywords"
             />
-            <ModeSwitch :model-value="routeMode" @update:model-value="setMode" />
+            <p class="query-explain__meta">
+              Original “{{ store.query }}”
+              <span v-if="store.detectedLanguage">· {{ store.detectedLanguage }}</span>
+              <span>· {{ routeMode }}</span>
+            </p>
           </div>
-          <p class="query-explain__meta">
-            Original query “{{ store.query }}”
-            <span v-if="store.detectedLanguage">· language: {{ store.detectedLanguage }}</span>
-            <span>· mode: {{ routeMode }}</span>
-          </p>
         </div>
 
         <section v-if="!isIdle" class="results" aria-labelledby="results-title">
