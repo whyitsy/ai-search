@@ -1,7 +1,7 @@
 # AiSearch.Api（搜索 API）
 
 .NET 10 Minimal API，为「中药材/提取物/检测服务」检索站提供 HTTP 与 SSE 接口。
-接口设计见 `docs/05-设计思路.md`（第 6 节），字段定义见 `AiSearch.Api/Models/`；
+接口设计见 `docs/01-设计思路.md`（第 6 节），字段定义见 `AiSearch.Api/Models/`；
 本项目只读 Elasticsearch 的 `_search`。
 
 ## 结构
