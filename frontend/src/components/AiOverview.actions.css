@@ -1,0 +1,54 @@
+/* 追问入口：跟着 AI 总结走，而不是浮在视口右下角 */
+.ai-overview__actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 10px 22px 12px;
+  border-top: 1px solid #e5f0eb;
+}
+
+.ai-followup {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px 7px 11px;
+  border: 1px solid #cfe9df;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--brand-800);
+  font-size: 12px;
+  font-weight: 650;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.ai-followup:hover {
+  border-color: var(--brand-400);
+  background: var(--brand-50);
+  transform: translateY(-1px);
+}
+
+.ai-followup__spark {
+  width: 14px;
+  height: 14px;
+  color: var(--brand-600);
+}
+
+.ai-followup__arrow {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  opacity: 0.75;
+}
+
+@media (max-width: 640px) {
+  .ai-overview__actions {
+    justify-content: stretch;
+    padding: 10px 16px 12px;
+  }
+
+  .ai-followup {
+    width: 100%;
+    justify-content: center;
+  }
+}

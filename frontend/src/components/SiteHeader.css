@@ -112,13 +112,16 @@
 }
 
 .nav-link,
-.nav-menu > summary {
+.nav-menu__trigger {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   padding: 10px 13px;
+  border: 0;
   border-radius: 8px;
+  background: transparent;
   color: var(--ink-soft);
+  font-family: inherit;
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
@@ -128,16 +131,13 @@
 }
 
 .nav-link:hover,
-.nav-menu > summary:hover {
+.nav-menu__trigger:hover,
+.nav-menu.is-open .nav-menu__trigger {
   background: var(--brand-50);
   color: var(--brand-800);
 }
 
-.nav-menu > summary::-webkit-details-marker {
-  display: none;
-}
-
-.nav-menu summary svg {
+.nav-menu__trigger svg {
   width: 12px;
   height: 12px;
   fill: none;
@@ -146,7 +146,7 @@
   transition: transform 0.2s ease;
 }
 
-.nav-menu[open] summary svg {
+.nav-menu.is-open .nav-menu__trigger svg {
   transform: rotate(180deg);
 }
 
@@ -236,7 +236,7 @@
   }
 
   .nav-link,
-  .nav-menu > summary {
+  .nav-menu__trigger {
     padding-inline: 9px;
     font-size: 13px;
   }

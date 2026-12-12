@@ -119,16 +119,17 @@ const stateLabel = computed(() => {
           </button>
         </div>
       </div>
-      <button
-        v-if="allowFollowup !== false"
-        type="button"
-        class="ai-followup"
-        @click="emit('followup')"
-      >
-        Follow up
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
-      </button>
     </footer>
+
+    <div v-if="allowFollowup !== false" class="ai-overview__actions">
+      <button type="button" class="ai-followup" @click="emit('followup')">
+        <svg class="ai-followup__spark" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M10 2.5c.4 3.9 2.6 6.1 6.5 6.5-3.9.4-6.1 2.6-6.5 6.5C9.6 11.6 7.4 9.4 3.5 9 7.4 8.6 9.6 6.4 10 2.5Z" fill="currentColor" />
+        </svg>
+        Ask a follow-up
+        <svg class="ai-followup__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
+      </button>
+    </div>
 
     <p v-if="status === 'done' || status === 'streaming'" class="ai-disclaimer">
       AI-generated from the retrieved pages. Verify critical specifications against the sources.
@@ -138,3 +139,4 @@ const stateLabel = computed(() => {
 
 <style scoped src="./AiOverview.body.css"></style>
 <style scoped src="./AiOverview.footer.css"></style>
+<style scoped src="./AiOverview.actions.css"></style>

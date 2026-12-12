@@ -290,14 +290,6 @@ onBeforeUnmount(() => {
       @new-session="onNewSession"
     />
 
-    <button v-if="canFollowup && !followupOpen" type="button" class="followup-fab" @click="openFollowup">
-      <span class="followup-fab__icon" aria-hidden="true">
-        <svg viewBox="0 0 20 20">
-          <path d="M10 2.5c.4 3.9 2.6 6.1 6.5 6.5-3.9.4-6.1 2.6-6.5 6.5-.4-3.9-2.6-6.1-6.5-6.5 3.9-.4 6.1-2.6 6.5-6.5Z" fill="currentColor" />
-        </svg>
-      </span>
-      Ask a follow-up
-    </button>
   </div>
 </template>
 
