@@ -1,5 +1,5 @@
 /**
- * Wire types mirroring docs/05-设计思路.md.
+ * Wire types mirroring docs/01-设计思路.md.
  * Keep field names identical to the JSON contract — no renaming in the API layer.
  */
 

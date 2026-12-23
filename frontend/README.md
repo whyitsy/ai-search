@@ -4,17 +4,11 @@ Vue 3 + Vite + TypeScript frontend for the AI search demo. It implements the sea
 described in [`../docs/01-设计思路.md`](../docs/01-设计思路.md): result cards, live facets,
 a streamed AI overview with clickable citations, and a three-round inline follow-up panel.
 
-## Screenshots (mock mode, generated locally)
+## Screenshots (live deployment)
 
-![Home](docs/screenshots/home.png)
-![Search results with AI overview](docs/screenshots/results.png)
-![Follow-up panel](docs/screenshots/followup.png)
-
-More: [result cards](docs/screenshots/results-cards.png) ·
-[mobile facets](docs/screenshots/mobile-facets.png) ·
-[zero results](docs/screenshots/zero-result.png) ·
-[AI fallback](docs/screenshots/ai-fallback.png) ·
-[widget overlay](docs/screenshots/widget.png)
+![Home](../assets/screenshots/live-home.png)
+![Search results with AI overview](../assets/screenshots/live-results-en.png)
+![Chinese query rewritten to English terms](../assets/screenshots/live-results-zh.png)
 
 ## Quick start
 
@@ -59,19 +53,19 @@ the strictness issues a new SPA request and rewrites the URL without a page relo
 
 ## Retrieval modes
 
-Results show a 严格 / 标准 / 宽松 segmented control next to the 核心词 / 扩展词 chips.
+Results show a Strict / Balanced / Broad segmented control next to the core / expansion term chips.
 `mode` is synced with the URL; a missing `mode` means 标准 (`balanced`), never 严格.
 
 | Mode | Label | Toggle hint |
 |---|---|---|
-| `strict` | 严格 | 只返回同时命中全部核心词的结果 |
-| `balanced` | 标准 | 命中任一核心词即可，允许拼写容错 |
-| `broad` | 宽松 | 核心词与扩展词任意命中，召回最多 |
+| `strict` | Strict | Only results that match every core term |
+| `balanced` | Balanced | Any core term may match; typos and word forms tolerated |
+| `broad` | Broad | Core and expanded terms both count; widest recall |
 
 Core and expansion terms come from `query.core` / `query.expansions` in the search
 response. If an older response only has `keywords`, the UI falls back to showing that list.
 Zero-result searches do not open the AI overview stream; the empty state offers
-「用宽松模式再试一次」, which changes only `mode` and keeps `q` and facet filters intact.
+`Try broad mode`, which changes only `mode` and keeps `q` and facet filters intact.
 
 ## Mock mode
 
@@ -82,7 +76,7 @@ Zero-result searches do not open the AI overview stream; the empty state offers
 - per-mode retrieval (`strict` ANDs all core terms, `balanced` needs any core term,
   `broad` also allows expansion terms) and core/expansion fields in the response
 - streamed overview and follow-up answers chunk by chunk over a simulated SSE connection
-- `?mockAi=error` on `/search` or `/embed` forces the AI fallback (“AI 概览暂不可用”) to
+- In mock mode, `?mockAi=error` on `/search` or `/embed` forces the AI fallback to
   verify that the result list stays available
 
 Useful queries: `Panax ginseng`, `pesticide residue testing`, `cinnamon`, `人参 检测`,
@@ -156,11 +150,12 @@ frontend/
 ```
 
 No UI component library is used. All styling is scoped CSS on top of a small token layer.
-The Chinese UI strings use a tiny bundled Noto Sans SC subset (`src/assets/fonts/`, SIL OFL
-1.1) so they render even on machines without a CJK system font.
+A tiny bundled Noto Sans SC subset (`src/assets/fonts/`, SIL OFL 1.1) makes Chinese query
+terms and source titles render even on machines without a CJK system font.
 
-## Notes / not verified here
+## Notes / known limitations
 
-- Real backend integration is not exercised in this repository snapshot; mock mode covers
-  the search → overview → follow-up flow. SSE framing follows the documented contract.
-- Production deployment (nginx upstream routing) is out of scope for this frontend.
+- The frontend has no unit or E2E tests; verification is `vue-tsc` plus manual and
+  screenshot checks of the live deployment.
+- SPA client-side rendering limits SEO; a content site would need prerendering or SSR.
+- Production deployment and its runbook live in [`../deploy/`](../deploy/README.md).
