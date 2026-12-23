@@ -20,7 +20,7 @@ backend/
     Middleware/                # 统一 {"code","message"} 错误处理
     appsettings.json           # 本地默认值（无密钥）
     appsettings.Example.json   # 配置样例（占位符，不含真实密码）
-  AiSearch.Api.Tests/          # xUnit，42 个用例，不依赖网络
+  AiSearch.Api.Tests/          # xUnit，49 个用例，不依赖网络
 ```
 
 ## 本地开发（端口约定）
@@ -153,11 +153,11 @@ data: {"usage":{"prompt":1234,"completion":256},"fallback":false}
 7. SSE 概览成功与失败事件序列（meta/delta/done、error/done fallback）；
 8. 健康检查、参数校验（含非法 mode）、404 等端点行为（`WebApplicationFactory`）。
 
-## 未验证 / 已知限制
+## 已验证 / 已知限制
 
-- 本机无法访问腾讯云 ES 数据面，真实 `_search`、facet、highlight 字段映射未联调；
-  DSL 只经单元测试与假数据验证。
-- 真实 LLM 查询理解/流式已用 DeepSeek API 冒烟验证（见交付说明），但未接真实 ES 跑通
-  overview 全链路；`usage` 依赖服务端最后一个 chunk，拿不到时为 0。
-- 缓存是单实例内存缓存，多副本部署需要改为共享缓存（Redis）。
+- 线上已与腾讯云 ES、DeepSeek 全链路联调：检索、分面、高亮、查询理解、SSE 概览/追问均可用。
+- `usage` 依赖服务端最后一个 chunk，拿不到时为 0。
+- 检索与查询理解缓存都是单实例内存缓存：进程重启后 `searchId` 失效，多副本部署需要改为共享缓存（Redis）。
+- 追问 3 轮上限由客户端传入的 `history` 计数，服务端不保存会话，绕过前端可以多发。
 - 健康检查用 `_search {size:0}` 探活（Serverless 只放行查询 URI），不是集群健康状态。
+- 无鉴权、无限流；对外提供前需要网关层限流与 AI 用量配额。

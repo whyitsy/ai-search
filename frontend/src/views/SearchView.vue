@@ -152,7 +152,7 @@ onBeforeUnmount(() => {
         </button>
         <span class="search-toolbar__hint">
           <span class="search-toolbar__dot" aria-hidden="true"></span>
-          Hybrid retrieval
+          BM25 + AI query understanding
         </span>
       </div>
     </div>
